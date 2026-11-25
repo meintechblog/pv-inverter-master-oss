@@ -9,10 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Licence changed to GPL-3.0-only** (previously ECL-1.0). Selling,
-  preinstalling and hosting are now allowed under the GPL-3.0 conditions.
-  Versions up to and including commit `c26884d` stay available under ECL-1.0
-  for anyone who received them.
+- **Licence changed to GPL-3.0-only** (previously ECL-1.0). Commercial use
+  including selling is now permitted under the GPL-3.0 terms. Versions up to
+  and including commit `c26884d` stay available under ECL-1.0 for anyone who
+  received them.
+- **New colour palette** for the web UI, favicon and architecture diagram,
+  taken from the Tailwind CSS 3.4.17 default colours (MIT).
 
 ### Security
 

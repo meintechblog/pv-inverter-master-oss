@@ -20,27 +20,27 @@ def _read_app_bundle() -> str:
 
 
 class TestVenusColors:
-    """Verify Venus OS gui-v2 color palette is present in style.css."""
+    """Verify the theme colour palette is present in style.css."""
 
     def test_primary_blue(self):
         css = _read_static("style.css")
-        assert "--ve-blue: #387DC5" in css
+        assert "--ve-blue: #0284C7" in css
 
     def test_background(self):
         css = _read_static("style.css")
-        assert "--ve-bg: #141414" in css
+        assert "--ve-bg: #171717" in css
 
     def test_text_color(self):
         css = _read_static("style.css")
-        assert "--ve-text: #FAF9F5" in css
+        assert "--ve-text: #FAFAF9" in css
 
     def test_text_dim(self):
         css = _read_static("style.css")
-        assert "--ve-text-dim: #969591" in css
+        assert "--ve-text-dim: #A8A29E" in css
 
     def test_surface_background(self):
         css = _read_static("style.css")
-        assert "--ve-bg-surface: #272622" in css
+        assert "--ve-bg-surface: #292524" in css
 
     def test_widget_background(self):
         css = _read_static("style.css")
@@ -48,15 +48,15 @@ class TestVenusColors:
 
     def test_green(self):
         css = _read_static("style.css")
-        assert "--ve-green: #72B84C" in css
+        assert "--ve-green: #65A30D" in css
 
     def test_orange(self):
         css = _read_static("style.css")
-        assert "--ve-orange: #F0962E" in css
+        assert "--ve-orange: #FB923C" in css
 
     def test_red(self):
         css = _read_static("style.css")
-        assert "--ve-red: #F35C58" in css
+        assert "--ve-red: #F87171" in css
 
 
 class TestHtmlReferences:

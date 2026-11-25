@@ -75,8 +75,9 @@ SENEC_IDENTITY_REQUEST = {
     "SYS_UPDATE": {"NPU_VER": "", "UPDATE_AVAILABLE": ""},
 }
 
-# Numeric SENEC system-state codes -> label. Source: pysenec
-# (github.com/mchwalisz/pysenec), the de-facto reference map.
+# Numeric SENEC system-state codes -> label. Taken from pysenec
+# (github.com/mchwalisz/pysenec, Apache-2.0) and adapted; see
+# THIRD-PARTY-NOTICES.md.
 SENEC_STATE_NAMES = {
     0: "INITIAL STATE", 1: "ERROR INVERTER COMMUNICATION",
     2: "ERROR ELECTRICITY METER", 3: "RIPPLE CONTROL RECEIVER",
