@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Licence changed to GPL-3.0-only** (previously ECL-1.0). Selling,
+  preinstalling and hosting are now allowed under the GPL-3.0 conditions.
+  Versions up to and including commit `c26884d` stay available under ECL-1.0
+  for anyone who received them.
+
 ### Security
 
 - **Cross-site writes to the API are rejected (`webapp/origin_guard.py`).**

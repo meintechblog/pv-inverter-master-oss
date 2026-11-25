@@ -157,6 +157,12 @@ Not affiliated with or endorsed by Victron Energy, Fronius, SolarEdge, SMA, SENE
 
 ## License
 
-Source-available under the [Energy Community License (ECL-1.0)](LICENSE) — free to use, modify, and redistribute. Commercial resale of the software itself is not permitted; commercial redistribution, preinstalled hardware and paid hosting above infrastructure cost are restricted, see [LICENSE](LICENSE) for details.
+Copyright (c) 2026 Dr. Jörg Hofmann (meintechblog.de)
 
-Leaflet 1.9.4 (BSD-2-Clause) is bundled under its own licence; ECL-1.0 does not apply to it. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation (SPDX: `GPL-3.0-only`). It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+
+Selling the software, preinstalling it on hardware and offering it as a hosted service are allowed, as long as the GPL-3.0 conditions are met, in particular passing on the complete source code under the same licence.
+
+Earlier versions up to and including commit `c26884d` (18 November 2026) were published under the Energy Community License (ECL-1.0). Anyone who received those versions keeps the rights granted by that licence for them; the GPL-3.0 applies to all later versions.
+
+Leaflet 1.9.4 (BSD-2-Clause) is bundled under its own licence. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

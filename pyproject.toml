@@ -3,6 +3,8 @@ name = "pv-inverter-master"
 version = "8.9.0"
 description = "Multi-inverter proxy aggregating SolarEdge, OpenDTU, and Shelly devices into a single Fronius-compatible SunSpec endpoint for Venus OS"
 requires-python = ">=3.11"
+license = "GPL-3.0-only"
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.md"]
 dependencies = [
     "pymodbus>=3.6,<3.13",
     "structlog>=24.0",

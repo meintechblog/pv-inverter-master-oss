@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This repository bundles third-party components that are licensed under their own terms. The Energy Community License (ECL-1.0) in [LICENSE](LICENSE) does not apply to them.
+This repository bundles third-party components that are licensed under their own terms. The GNU General Public License v3 in [LICENSE](LICENSE) does not apply to them.
 
 ## Leaflet 1.9.4
 
