@@ -45,6 +45,19 @@ def _split_host(value: str, default_port: int) -> tuple[str, int] | None:
 
 
 def _origin_matches_host(origin: str, host_header: str) -> bool:
+    """True if ``Origin`` names the same host and port as the ``Host`` header.
+
+    A ``Host`` without a port gets the default port of the *Origin* scheme,
+    not of the request: behind a TLS-terminating reverse proxy the browser
+    sends ``Origin: https://name`` while the app itself sees plain HTTP with
+    ``Host: name``. Treating that as same-origin is intended. Known limit:
+    without a port in ``Host`` the scheme of the real request is unknown
+    behind a proxy, so HTTP and HTTPS on their default ports under the same
+    host name are treated as the same origin (for example a plain HTTP
+    service on port 80 next to a TLS proxy on port 443). Explicit, different
+    ports are still told apart, and ``Sec-Fetch-Site: cross-site`` is
+    rejected regardless.
+    """
     if origin == "null":
         return False
     try:
