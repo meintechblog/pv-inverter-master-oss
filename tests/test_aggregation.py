@@ -169,8 +169,9 @@ def test_sum_energy():
     assert abs(result["energy_total_wh"] - 125000) < 10
 
 
-def test_voltage_frequency_averaged():
-    """2 devices with different voltages -> simple average."""
+def test_voltage_max_frequency_averaged():
+    """2 devices: phase voltage takes the max (single-phase devices report 0 V
+    on foreign phases), frequency is a simple average."""
     regs1 = _make_inverter_regs(ac_voltage_an_v=228.0, ac_frequency_hz=49.98)
     regs2 = _make_inverter_regs(ac_voltage_an_v=232.0, ac_frequency_hz=50.02)
 
@@ -183,7 +184,7 @@ def test_voltage_frequency_averaged():
     agg_regs = cache.datablock.getValues(40070, 52)
     result = decode_model_103_to_physical(agg_regs)
 
-    assert abs(result["ac_voltage_an_v"] - 230.0) < 0.2
+    assert abs(result["ac_voltage_an_v"] - 232.0) < 0.2
     assert abs(result["ac_frequency_hz"] - 50.0) < 0.02
 
 

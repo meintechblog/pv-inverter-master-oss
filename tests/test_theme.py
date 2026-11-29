@@ -1,6 +1,7 @@
 """Smoke tests for Venus OS theme and frontend file structure."""
 
 import importlib.resources as r
+import re
 
 
 def _read_static(filename: str) -> str:
@@ -97,10 +98,16 @@ class TestSidebarNavigation:
         assert 'id="device-sidebar"' in html
 
     def test_add_device_button(self):
-        """Add button is rendered inline in INVERTERS group header by JS."""
+        """Add button is rendered inline in each Standort group header by JS."""
         js = _read_app_bundle()
-        assert 'btn-add-device' in js
+        assert 've-sidebar-add-btn' in js
         assert 'showAddDeviceModal' in js
+        # The click handler on the add button must open the add-device modal.
+        assert re.search(
+            r"querySelector\('\.ve-sidebar-add-btn'\)[\s\S]{0,300}?"
+            r"addEventListener\('click'[\s\S]{0,200}?showAddDeviceModal\(",
+            js,
+        )
 
     def test_device_content_area(self):
         html = _read_static("index.html")

@@ -1,7 +1,8 @@
 """AggregationLayer: sum N device register sets into one virtual Fronius inverter.
 
 Decodes per-device SunSpec Model 103 registers to physical values,
-sums power/current/energy, averages voltage/frequency, takes max temperature,
+sums power/current/energy, takes max phase voltage, averages frequency and
+DC voltage, takes max temperature,
 and re-encodes with consistent fixed scale factors into the shared RegisterCache
 that Venus OS reads via Modbus TCP.
 """
