@@ -1,15 +1,15 @@
-"""Tests for the Phase 46 minimal UpdateConfig dataclass (CFG-02, D-04/D-05/D-06).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Tests for the minimal UpdateConfig dataclass (CFG-02).
 
-These tests pin the exact 3-field contract for ``UpdateConfig`` and the
+These tests pin the exact four-field contract for ``UpdateConfig`` and the
 behavior of ``load_update_config`` / ``save_update_config`` /
 ``validate_update_config_patch``.
 
-Phase 46 intentionally ships only three fields:
+The configuration has four fields:
     github_repo: str
     check_interval_hours: int
     auto_install: bool
-
-The full config schema (CFG-01) waits for Phase 47.
+    enabled: bool
 
 The module uses direct YAML read-modify-write under an ``update:`` key so
 it can share the same ``config.yaml`` as the existing ``Config`` dataclass
@@ -25,12 +25,12 @@ import yaml
 
 
 # ---------------------------------------------------------------------------
-# Dataclass contract (D-04)
+# Dataclass contract
 # ---------------------------------------------------------------------------
 
 
 def test_default_values_match_d04():
-    """Defaults match the inline D-04 specification verbatim."""
+    """Defaults match the documented configuration values."""
     from pv_inverter_master.updater.config import UpdateConfig
 
     uc = UpdateConfig()
@@ -40,7 +40,7 @@ def test_default_values_match_d04():
 
 
 def test_dataclass_has_exactly_four_fields():
-    """Schema is locked to four fields (D-04 + the enabled gate). No drift."""
+    """Schema is locked to four fields. No drift."""
     from pv_inverter_master.updater.config import UpdateConfig
 
     fields = dataclasses.fields(UpdateConfig)

@@ -1,23 +1,23 @@
-/* software_markdown.js — Phase 46 Plan 03 — D-28, D-29, D-30
+// SPDX-License-Identifier: GPL-3.0-only
+/* software_markdown.js
  *
  * Allow-list Markdown renderer for untrusted GitHub release notes.
  *
- * SECURITY CONTRACT (T-46-06 mitigation):
+ * SECURITY CONTRACT:
  *   - Pure DOM emission via document.createElement + textContent
- *   - NEVER uses string-HTML sinks (see D-30 forbidden list)
+ *   - NEVER uses string-HTML sinks
  *   - No support for links, images, raw HTML, iframes, tables, code fences,
  *     nested lists, or blockquotes — all fall through as literal text nodes.
- *   - Unclosed inline tokens (`**`, `*`, `` ` ``) fall through as literal text
- *     (Pitfall 8 in 46-RESEARCH.md).
+ *   - Unclosed inline tokens (`**`, `*`, `` ` ``) fall through as literal text.
  *
- * Allow-list (D-28):
+ * Allow-list:
  *   - `# H1`, `## H2`, `### H3` (single # + space prefix, per line)
  *   - `**bold**`, `*italic*`, `` `code` `` inline
  *   - `- item` or `* item` flat bullet list
  *   - blank line terminates paragraphs / lists
  *   - plain line -> paragraph text via textContent
  *
- * Forbidden (D-29) — ALL fall through as literal text:
+ * Forbidden — ALL fall through as literal text:
  *   - Raw HTML tags
  *   - Markdown links [text](url) and images ![alt](url)
  *   - Code fences, tables, nested lists, blockquotes

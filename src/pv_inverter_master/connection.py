@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Connection management with exponential backoff and night mode.
 
 Handles SE30K connection lifecycle: reconnection on failure with exponential
@@ -182,7 +183,7 @@ def build_night_mode_inverter_registers(last_energy_wh: int = 0) -> list[int]:
     Returns 52 uint16 values (DID + Length + 50 data) with:
     - All power, current, voltage = 0
     - Energy = last_energy_wh (preserved from last known value)
-    - Status = 4 (SLEEPING per CONTEXT.md decision)
+    - Status = 4 (SLEEPING)
     - Vendor status = 0
     """
     regs = [0] * 52

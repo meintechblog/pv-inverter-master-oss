@@ -1,16 +1,16 @@
-"""Phase 46 minimal ``UpdateConfig`` dataclass (D-04 / D-05 / D-06).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Minimal ``UpdateConfig`` dataclass.
 
-Phase 46 intentionally ships only three fields:
+The configuration has four fields:
 
     github_repo: str           (default: ``"meintechblog/pv-inverter-master-oss"``)
     check_interval_hours: int  (default: ``24``)
     auto_install: bool         (default: ``False``)
-
-The full config schema (CFG-01) waits for Phase 47.
+    enabled: bool              (default: ``True``)
 
 This module exposes:
 
-* :class:`UpdateConfig` — the 3-field dataclass
+* :class:`UpdateConfig` — the four-field dataclass
 * :data:`DEFAULT_UPDATE_CONFIG` — a pre-built defaults instance
 * :data:`ALLOWED_UPDATE_CONFIG_KEYS` — the frozen set of valid keys
 * :func:`load_update_config` — YAML read → typed dataclass (with
@@ -43,7 +43,7 @@ UPDATE_CONFIG_SECTION_KEY = "update"
 
 @dataclass
 class UpdateConfig:
-    """Minimal update config dataclass per D-04.
+    """Minimal update config dataclass.
 
     ``enabled`` gates the whole in-app updater: when False the GitHub
     release scheduler never starts and POST /api/update/{start,rollback}
@@ -165,7 +165,7 @@ def save_update_config(config_path: str, update_conf: UpdateConfig) -> None:
 def validate_update_config_patch(
     patch: Any,
 ) -> tuple[bool, str | None]:
-    """Validate a PATCH payload against the D-04 allow-list.
+    """Validate a PATCH payload against the allowed configuration keys.
 
     Returns ``(True, None)`` when the patch is acceptable (subset of the
     3 allowed keys, each with a correctly-typed value). Returns

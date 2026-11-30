@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Tests for DashboardCollector register decoding."""
 from __future__ import annotations
 
@@ -408,7 +409,7 @@ def test_peak_stats_reset_new_instance():
     assert snap2["inverter"]["peak_power_w"] == 1000
 
 
-# --- Venus OS lock section (Phase 11) ---
+# --- Venus OS lock section ---
 
 
 def test_snapshot_venus_os_section():
@@ -434,7 +435,7 @@ def test_snapshot_venus_os_section():
     assert vo["lock_remaining_s"] is None
 
 
-# --- Venus MQTT connected (Phase 13) ---
+# --- Venus MQTT connected ---
 
 
 def test_snapshot_includes_venus_mqtt_connected():

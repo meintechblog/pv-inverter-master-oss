@@ -1,1 +1,2 @@
-"""Update discovery subsystem (CHECK-xx requirements, Phase 44)."""
+# SPDX-License-Identifier: GPL-3.0-only
+"""Update discovery subsystem."""

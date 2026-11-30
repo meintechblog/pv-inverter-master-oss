@@ -1,4 +1,5 @@
-"""Unit tests for pv_inverter_master.updater.version (CHECK-01, Phase 44).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Unit tests for pv_inverter_master.updater.version (CHECK-01).
 
 Covers:
 - Version.parse success cases (with/without leading v, 2- and 3-field)

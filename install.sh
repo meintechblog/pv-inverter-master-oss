@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
 # PV-Inverter-Proxy — One-Line Installer
 #
 # Usage:
@@ -69,7 +70,7 @@ else
 fi
 
 # --- Step 3: Clone or update repo ---
-# Phase 43+ blue-green layout: $INSTALL_DIR may be a symlink pointing into
+# Blue-green layout: $INSTALL_DIR may be a symlink pointing into
 # $RELEASES_ROOT/current/. Existing `-d $INSTALL_DIR/.git` works transparently
 # because bash's `-d` follows symlinks. Fresh installs create the blue-green
 # layout from the start; existing flat installs are migrated in Step 3a below.
@@ -108,7 +109,7 @@ fi
 
 # --- Step 3a: Migrate flat layout to blue-green (SAFETY-01, SAFETY-03) ---
 # If $INSTALL_DIR is still a real directory (not a symlink) after Step 3,
-# we have a pre-Phase-43 flat layout that needs migration. Refuse on a dirty
+# we have a legacy flat layout that needs migration. Refuse on a dirty
 # tree so the user doesn't silently lose uncommitted local edits.
 if [ ! -L "$INSTALL_DIR" ] && [ -d "$INSTALL_DIR/.git" ]; then
     info "Detected flat layout — migrating to blue-green..."
@@ -231,8 +232,8 @@ ok "Permissions set"
 
 # --- Step 6a: State + backups dirs (SAFETY-07) ---
 # /var/lib/pv-inverter-master/ holds the PENDING marker and last-boot-success
-# marker (Phase 43+). /var/lib/pv-inverter-master/backups/ will hold venv
-# tarballs written by the Phase 45 privileged updater.
+# marker. /var/lib/pv-inverter-master/backups/ will hold venv
+# tarballs written by the privileged updater.
 #
 # Mode 2775 = rwx for root owner, rwx for pv-proxy group, r-x for other,
 # plus the setgid bit so new files inherit the pv-proxy group. This lets
@@ -245,7 +246,7 @@ ok "State dir /var/lib/pv-inverter-master/ ready"
 # --- Step 6b: Update protocol file permissions (SEC-07) ---
 # update-trigger.json: mode 0664, owner root:pv-proxy.
 #   pv-proxy (main service) writes via tempfile+os.replace in
-#   updater/trigger.py. root (updater.path consumer, Plan 45-03/04) reads
+#   updater/trigger.py. root (updater.path consumer) reads
 #   and acts on it.
 # update-status.json: mode 0644, owner root:root.
 #   Only the root updater writes; everyone (including pv-proxy) reads via
@@ -255,9 +256,9 @@ ok "State dir /var/lib/pv-inverter-master/ ready"
 # Both files are created empty on fresh installs so the permissions are
 # correct from the first POST /api/update/start. On re-runs we only
 # chown/chmod — we do NOT truncate, so an in-progress update survives a
-# mid-flight install.sh re-run (T-45-02-08).
+# mid-flight install.sh re-run.
 #
-# NOTE: $CONFIG_DIR itself stays pv-proxy-owned from Phase 43 so the main
+# NOTE: $CONFIG_DIR itself stays pv-proxy-owned so the main
 # service can create per-feature files (state.json, etc). We enforce
 # ownership at the file level, not the directory level.
 info "Setting update protocol file permissions (SEC-07)..."
@@ -283,7 +284,7 @@ fi
 ok "Update protocol files permissioned (trigger 0664 root:$SERVICE_USER, status 0644 root:root)"
 
 # --- Step 7: Systemd services (main + recovery + updater) ---
-# Phase 45-04 adds two new units:
+# Install the privileged updater's two systemd units:
 #   pv-inverter-master-updater.path     — watches update-trigger.json
 #   pv-inverter-master-updater.service  — Type=oneshot root helper that
 #                                        runs the update state machine

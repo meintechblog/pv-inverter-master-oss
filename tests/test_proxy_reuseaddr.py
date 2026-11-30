@@ -1,4 +1,5 @@
-"""Plan 45-05 RESTART-06: verify pymodbus binds with SO_REUSEADDR.
+# SPDX-License-Identifier: GPL-3.0-only
+"""RESTART-06: verify pymodbus binds with SO_REUSEADDR.
 
 pymodbus 3.8+ passes ``reuse_address=True`` to
 ``asyncio.loop.create_server()`` from inside ``ModbusProtocol``. This
@@ -21,7 +22,7 @@ def test_pymodbus_protocol_sets_reuse_address():
     assert "reuse_address=True" in source, (
         f"pymodbus {pymodbus.__version__} ModbusProtocol no longer sets "
         "reuse_address=True — RESTART-06 guarantee broken. "
-        "Plan 45-05 Task 3 requires SO_REUSEADDR so fast restarts of the "
+        "SO_REUSEADDR is required so fast restarts of the "
         "main service do not fail with EADDRINUSE. Either pin an older "
         "pymodbus version or add an explicit SO_REUSEADDR patch in "
         "proxy.run_modbus_server."
@@ -29,13 +30,13 @@ def test_pymodbus_protocol_sets_reuse_address():
 
 
 def test_pymodbus_version_is_3_8_or_later():
-    """Sanity: Plan 45-05 only verified SO_REUSEADDR on pymodbus 3.8+."""
+    """Sanity: only verified SO_REUSEADDR on pymodbus 3.8+."""
     parts = pymodbus.__version__.split(".")
     major = int(parts[0])
     minor = int(parts[1])
     assert (major, minor) >= (3, 8), (
-        f"pymodbus {pymodbus.__version__} is older than 3.8; Plan 45-05 "
-        "did not verify SO_REUSEADDR on this version."
+        f"pymodbus {pymodbus.__version__} is older than 3.8; "
+        "SO_REUSEADDR is not verified on this version."
     )
 
 

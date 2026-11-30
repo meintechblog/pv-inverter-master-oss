@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 // ===== WebSocket Connection =====
 
 function connectWebSocket() {
@@ -7,7 +8,7 @@ function connectWebSocket() {
 
     ws.onopen = function() {
         reconnectDelay = 1000;
-        // Phase 46-03: notify software page so it can re-fetch /api/version
+        // Notify software page so it can re-fetch /api/version
         // (stale-tab detection) and replay missed update_progress history.
         if (window.softwarePage) window.softwarePage.onWsReconnect();
     };

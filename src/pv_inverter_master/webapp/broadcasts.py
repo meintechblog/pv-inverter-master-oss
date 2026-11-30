@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """WebSocket broadcast helpers for the webapp.
 
 Each function pushes one message type to every connected client and
@@ -86,7 +87,7 @@ async def broadcast_device_snapshot(app: web.Application, device_id: str, snapsh
             except (ConnectionError, RuntimeError, ConnectionResetError):
                 clients.discard(ws)
 
-    # Telemetry queues — MQTT publisher (Phase 26) + InfluxDB logger.
+    # Telemetry queues — MQTT publisher + InfluxDB logger.
     # Resolve device name + type from config once, feed both queues.
     if bc_ctx and (bc_ctx.mqtt_pub_queue is not None or bc_ctx.influx_queue is not None):
         _cfg = app.get("config")
@@ -155,7 +156,7 @@ async def broadcast_virtual_snapshot(app: web.Application) -> None:
             except (ConnectionError, RuntimeError, ConnectionResetError):
                 clients.discard(ws)
 
-    # Telemetry queues — MQTT publisher (Phase 26) + InfluxDB logger
+    # Telemetry queues — MQTT publisher + InfluxDB logger
     if app_ctx:
         _virtual_data = {
             "total_power_w": total_power_w,

@@ -1,4 +1,5 @@
-"""Plan 45-05 Task 4: SAFETY-09 + graceful shutdown + WS broadcast."""
+# SPDX-License-Identifier: GPL-3.0-only
+"""SAFETY-09 + graceful shutdown + WS broadcast."""
 from __future__ import annotations
 
 import asyncio

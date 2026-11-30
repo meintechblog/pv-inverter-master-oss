@@ -1,7 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Proxy orchestration: Modbus TCP server + staleness-aware slave context.
 
 Provides the Modbus TCP server infrastructure that Venus OS reads from.
-The register cache is populated by AggregationLayer (Phase 22+), not by
+The register cache is populated by AggregationLayer, not by
 a built-in poll loop. When cache goes stale (30s without successful poll),
 returns Modbus exception 0x04 to Venus OS.
 
@@ -25,7 +26,7 @@ from pymodbus.server import ModbusTcpServer
 
 import structlog
 
-# Plan 45-05 RESTART-01: Maintenance-mode write strategy. "slavebusy"
+# RESTART-01: Maintenance-mode write strategy. "slavebusy"
 # rejects Model 123 writes with Modbus exception 0x06 (DEVICE_BUSY),
 # which is the standard retryable exception that Venus OS is expected
 # to back off on. Flip to "silent_drop" if live testing shows Venus
@@ -34,7 +35,7 @@ import structlog
 #
 # RESTART-06: pymodbus 3.12 ModbusProtocol passes ``reuse_address=True``
 # to asyncio.loop.create_server() by default (verified via
-# ``inspect.getsource(ModbusProtocol)`` in Plan 45-05 Task 3). No
+# ``inspect.getsource(ModbusProtocol)``). No
 # explicit SO_REUSEADDR patch needed on pymodbus 3.8+.
 MAINTENANCE_STRATEGY = "slavebusy"
 
@@ -58,7 +59,7 @@ from pv_inverter_master.register_cache import RegisterCache
 logger = logging.getLogger(__name__)
 control_log = structlog.get_logger(component="control")
 
-# Polling interval in seconds (locked decision from CONTEXT.md)
+# Polling interval in seconds
 POLL_INTERVAL = 1.0
 
 #: Venus OS writes the Model 123 block as several consecutive Modbus requests
@@ -71,7 +72,7 @@ DISTRIBUTE_COALESCE_S = 0.25
 FLUSH_MAX_RETRIES = 3
 FLUSH_RETRY_BACKOFF_S = 0.5
 
-# Cache staleness timeout (locked decision from CONTEXT.md)
+# Cache staleness timeout
 STALENESS_TIMEOUT = 30.0
 
 # Datablock addresses for cache updates (DATABLOCK_START-relative)
@@ -140,7 +141,7 @@ class StalenessAwareSlaveContext(ModbusDeviceContext):
         self._writes_filtered_within_hold: int = 0
         self._writes_filtered_other: int = 0
         self._stats_since_ts: float = time.time()
-        # Plan 45-05 RESTART-02: in-flight counter + drain event used by
+        # RESTART-02: in-flight counter + drain event used by
         # updater.maintenance.drain_inflight_modbus. Every async_setValues
         # invocation increments on entry and decrements on exit; the event
         # is set whenever the counter hits zero so the drain helper can
@@ -173,7 +174,7 @@ class StalenessAwareSlaveContext(ModbusDeviceContext):
         For Model 123 writes, validates and forwards to the inverter plugin.
         Other writes fall through to normal datablock storage.
 
-        Plan 45-05 RESTART-01/02: during ``app_ctx.maintenance_mode``,
+        RESTART-01/02: during ``app_ctx.maintenance_mode``,
         Model 123 writes are either rejected with ``ExcCodes.DEVICE_BUSY``
         (slavebusy strategy) or silently dropped (silent_drop strategy).
         Reads are unaffected — Venus OS keeps displaying cached values.
@@ -203,7 +204,7 @@ class StalenessAwareSlaveContext(ModbusDeviceContext):
                 else:
                     logger.info("Venus OS detected: first Modbus write to Model 123")
 
-            # Plan 45-05 RESTART-01: maintenance-mode gate. Only gate
+            # RESTART-01: maintenance-mode gate. Only gate
             # Model 123 writes — other writes (if any) go straight through
             # the datablock with no side effect on the inverter.
             if (
@@ -468,8 +469,7 @@ class StalenessAwareSlaveContext(ModbusDeviceContext):
         """Accept Model 123 write locally without forwarding to a plugin.
 
         Updates ControlState and readback registers. Used when no single
-        plugin is available for power limit forwarding (multi-device mode,
-        Phase 23 will add PowerLimitDistributor).
+        plugin is available for power limit forwarding (multi-device mode).
         """
         offset = abs_addr - MODEL_123_START
 
@@ -566,7 +566,7 @@ async def run_modbus_server(
     control_state = ControlState()
 
     # Create staleness-aware Modbus server context with unit ID 126
-    # plugin=None -- power limit forwarding deferred to Phase 23
+    # plugin=None -- handle control writes locally in multi-device mode
     slave_ctx = StalenessAwareSlaveContext(
         cache=cache, plugin=None, control_state=control_state,
         app_ctx=app_ctx, hr=datablock,
@@ -614,7 +614,7 @@ async def run_modbus_server(
     if app_ctx is not None:
         app_ctx.cache = cache
         app_ctx.control_state = control_state
-        # Plan 45-05 RESTART-02: expose the slave context so
+        # RESTART-02: expose the slave context so
         # updater.maintenance.drain_inflight_modbus can inspect its
         # in-flight counter during graceful shutdown.
         app_ctx._slave_ctx = slave_ctx

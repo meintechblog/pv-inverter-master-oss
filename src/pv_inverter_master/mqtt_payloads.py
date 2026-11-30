@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Pure-function module for MQTT telemetry payloads and HA auto-discovery configs.
 
 Converts DashboardCollector snapshots into flat JSON payloads for MQTT publishing
@@ -141,7 +142,7 @@ def ha_discovery_configs(
     node_id = f"pv_proxy_{device_id}"
     state_topic = f"{topic_prefix}/device/{device_id}/state"
 
-    # Device block shared across all sensors (D-09)
+    # Device block shared across all sensors
     device_name = (
         inverter_entry.name
         or f"{inverter_entry.manufacturer} {inverter_entry.model}".strip()
@@ -157,7 +158,7 @@ def ha_discovery_configs(
         "via_device": "pv_proxy",
     }
 
-    # Availability references LWT (D-10)
+    # Availability references LWT
     availability = [
         {"topic": f"{topic_prefix}/status"},
         {"topic": f"{topic_prefix}/device/{device_id}/availability"},

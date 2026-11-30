@@ -1,8 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Typed application context replacing the flat shared_ctx dict.
 
 AppContext holds all runtime state for the proxy. DeviceState holds
 per-device state (one entry per inverter). DeviceRegistry manages
-device lifecycle (Phase 22+).
+device lifecycle.
 """
 from __future__ import annotations
 
@@ -135,7 +136,7 @@ class AppContext:
     def is_device_reserved(self, device_id: str) -> bool:
         return device_id in self.reserved_device_ids
 
-    # MQTT Publisher (Phase 25)
+    # MQTT Publisher
     mqtt_pub_task: object = None           # asyncio.Task
     mqtt_pub_connected: bool = False
     mqtt_pub_queue: object = None          # asyncio.Queue
@@ -159,14 +160,14 @@ class AppContext:
     influx_last_ts: float = 0.0            # Timestamp of last successful write
     influx_last_error: str = ""            # Last error message (truncated)
 
-    # Phase 44: Passive Version Badge (CHECK-01, CHECK-05, CHECK-06)
+    # Passive Version Badge (CHECK-01, CHECK-05, CHECK-06)
     current_version: str | None = None         # From importlib.metadata at startup
     current_commit: str | None = None          # From git rev-parse --short HEAD at startup
     available_update: dict | None = None       # Parsed GitHub release info when latest > current
     update_last_check_at: float | None = None  # UNIX timestamp of last successful scheduler iteration
     update_last_check_failed_at: float | None = None  # UNIX timestamp of last failed iteration
 
-    # Phase 45 Plan 05: Maintenance mode (RESTART-01/02/03)
+    # Maintenance mode (RESTART-01/02/03)
     distribution_error: bool = False            # last Venus OS limit distribution failed (proxy flush)
     maintenance_mode: bool = False              # True while an update is draining the Modbus server
     maintenance_entered_at: float | None = None  # time.time() when the flag was raised

@@ -1,10 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Unit tests for pv_inverter_master.updater.security (SEC-01..SEC-04).
 
 Covers:
-    SEC-01: CSRF double-submit cookie middleware (D-07, D-08, D-09)
-    SEC-02: Concurrent-update guard reading update-status.json (D-10, D-11)
-    SEC-03: In-memory sliding-window rate limiter (D-12, D-13, D-14)
-    SEC-04: JSONL audit log writer with lazy dir creation (D-15..D-19)
+    SEC-01: CSRF double-submit cookie middleware
+    SEC-02: Concurrent-update guard reading update-status.json
+    SEC-03: In-memory sliding-window rate limiter
+    SEC-04: JSONL audit log writer with lazy dir creation
 
 Hermetic — every test uses pytest ``tmp_path`` or monkeypatches.
 Nothing touches ``/var/lib/pv-inverter-master/`` or
@@ -244,7 +245,7 @@ def test_rate_limit_second_request_within_60s_rejected() -> None:
 
 
 def test_rate_limit_retry_after_is_integer_seconds() -> None:
-    """Retry-After must be an int (RFC 9110 §10.2.3, Pitfall 9)."""
+    """Retry-After must be an int (RFC 9110 §10.2.3)."""
     clock = FakeClock(t=1000.0)
     rl = RateLimiter(window_seconds=60, clock=clock)
     rl.check("203.0.113.1")

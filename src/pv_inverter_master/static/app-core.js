@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 /* PV-Inverter-Master - Frontend Application
    Device-centric navigation, WebSocket live dashboard, per-device pages */
 
@@ -65,7 +66,7 @@ var _scanRunning = false;
 var _autoScanDone = false;
 var _configuredInverters = [];
 
-// ===== Phase 44 CHECK-01/04: version footer + update badge state =====
+// ===== CHECK-01/04: version footer + update badge state =====
 // Shape: {current_version, current_commit, available_update, last_check_at, last_check_failed_at}
 var _availableUpdateState = null;
 
@@ -114,7 +115,7 @@ function navigateTo(deviceId, tab) {
     window.location.hash = 'device/' + deviceId + '/' + (tab || 'dashboard');
 }
 
-// Phase 46-03: dispatch #system/software to the softwarePage controller and
+// Dispatch #system/software to the softwarePage controller and
 // swap visibility of the dedicated #software-root div vs the device content.
 function routeDispatch() {
     var route = parseRoute();

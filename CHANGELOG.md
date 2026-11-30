@@ -303,7 +303,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **`/api/dashboard` no longer 503s while healthy devices exist.** The
-  endpoint served the FIRST configured device's snapshot (Phase-24 TODO);
+  endpoint served the FIRST configured device's snapshot (aggregation TODO);
   with the SE30K wedged and snapshotless since a restart, the dashboard
   reported "no data" despite 10+ healthy devices. It now prefers the first
   device (legacy behavior unchanged while healthy) but falls back to the

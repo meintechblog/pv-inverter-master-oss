@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Smoke tests for Venus OS theme and frontend file structure."""
 
 import importlib.resources as r
@@ -18,6 +19,23 @@ def _read_app_bundle() -> str:
         if p.name.startswith("app-") and p.name.endswith(".js")
     )
     return "\n".join(_read_static(name) for name in parts)
+
+
+def test_map_borders_are_pinned_and_integrity_checked():
+    js = _read_static("map.js")
+    url = re.search(r"\bvar BORDERS_URL = '([^']+)';", js)
+    assert url is not None
+    assert "@master" not in url[1] and "@main" not in url[1]
+    assert url[1].endswith(
+        "@34c96bba9c07d2ceb30696c599bb51a5b939b20f/countries.geo.json"
+    )
+    fetch = re.search(r"\bfetch\(BORDERS_URL,\s*\{([^}]+)\}\)", js)
+    assert fetch is not None
+    assert re.search(
+        r"\bintegrity:\s*'sha384-VZJe0puRWjMAECwbolx5rcjIZQVEyaJtuMLckjqxICjn/numWj1CYN48Iq04fB8c'",
+        fetch[1],
+    )
+    assert re.search(r"\bmode:\s*'cors'", fetch[1])
 
 
 class TestVenusColors:

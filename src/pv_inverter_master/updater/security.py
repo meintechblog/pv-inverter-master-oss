@@ -1,30 +1,30 @@
-"""Phase 46 security belt: CSRF double-submit cookie, rate limiter,
-concurrent-update guard, and JSONL audit log. Per 46-CONTEXT.md D-07..D-19.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Update security helpers: CSRF double-submit cookie, rate limiter,
+concurrent-update guard, and JSONL audit log.
 
 This module is a pure primitive library. It has ZERO coupling to
-``webapp.py`` — Plan 46-04 is responsible for wiring ``csrf_middleware``,
-constructing a module-level ``RateLimiter`` instance, and calling
-:func:`is_update_running` + :func:`audit_log_append` inside the new
+``webapp.py`` — the webapp wires ``csrf_middleware``,
+constructs a module-level ``RateLimiter`` instance, and calls
+:func:`is_update_running` + :func:`audit_log_append` inside the
 ``/api/update/*`` handlers.
 
 Primitives:
     * :func:`csrf_middleware` — aiohttp middleware implementing the
-      double-submit cookie pattern (D-07, D-08, D-09). Rejects POST/PUT/
+      double-submit cookie pattern. Rejects POST/PUT/
       PATCH/DELETE to ``/api/update/*`` with 422 when cookie and header
       do not match (timing-safe via :func:`secrets.compare_digest`).
       Lazily seeds ``pvim_csrf`` cookie with ``SameSite=Strict``,
       ``Path=/``, ``Max-Age=86400`` on any request that lacks it.
     * :class:`RateLimiter` — in-memory sliding 60-second window keyed on
-      ``request.remote`` (D-12, D-13, D-14). Returns
+      ``request.remote``. Returns
       ``(accepted, retry_after_seconds)`` tuples. Uses injectable clock
-      for hermetic testing. Normalizes IPv6-mapped IPv4 addresses
-      (Pitfall 2).
+      for hermetic testing. Normalizes IPv6-mapped IPv4 addresses.
     * :func:`is_update_running` — reads ``update-status.json`` via the
-      existing :mod:`pv_inverter_master.updater.status` defensive reader
-      (D-10, D-11). Returns ``(running, phase)``. Fails **open** on
+      existing :mod:`pv_inverter_master.updater.status` defensive reader.
+      Returns ``(running, phase)``. Fails **open** on
       status-load errors to avoid wedging the UI.
     * :func:`audit_log_append` — async, concurrent-safe JSONL append to
-      ``/var/lib/pv-inverter-master/update-audit.log`` (D-15..D-19).
+      ``/var/lib/pv-inverter-master/update-audit.log``.
       Creates the parent directory lazily at mode ``0o750`` and the file
       at mode ``0o640``. Serializes writes through a module-level
       :class:`asyncio.Lock` so 10 concurrent ``asyncio.gather`` calls
@@ -34,8 +34,7 @@ Rationale for NOT using ``asyncio.Lock`` as the source of truth for
 ``is_update_running``: the webapp process does not own the updater; the
 root updater daemon is the exclusive writer of ``update-status.json``.
 Using a process-local ``asyncio.Lock`` would give the wrong answer after
-a webapp restart during an update, violating the acceptance criteria for
-T-46-02.
+a webapp restart during an update.
 """
 from __future__ import annotations
 
@@ -56,7 +55,7 @@ from pv_inverter_master.updater.status import current_phase, load_status
 _logger = structlog.get_logger(component="updater.security")
 
 # ---------------------------------------------------------------------------
-# Constants (per D-07..D-19)
+# Constants
 # ---------------------------------------------------------------------------
 
 #: Name of the double-submit cookie set by :func:`csrf_middleware`.
@@ -65,31 +64,30 @@ CSRF_COOKIE_NAME = "pvim_csrf"
 #: Header clients must echo back on mutating requests to ``/api/update/*``.
 CSRF_HEADER_NAME = "X-CSRF-Token"
 
-#: Cookie lifetime in seconds (D-07). 86400 = 24 hours.
+#: Cookie lifetime in seconds. 86400 = 24 hours.
 CSRF_COOKIE_MAX_AGE: int = 86400
 
-#: Sliding-window length for the rate limiter in seconds (D-12).
+#: Sliding-window length for the rate limiter in seconds.
 RATE_LIMIT_WINDOW_SECONDS: int = 60
 
-#: Phases in which accepting a new /api/update/start POST is legal (D-10).
-#: Everything else returns 409 Conflict. Sourced from 46-CONTEXT.md D-10
-#: which enumerates these four names as the complete idle set.
+#: Phases in which accepting a new /api/update/start POST is legal.
+#: Everything else returns 409 Conflict.
 IDLE_PHASES: frozenset[str] = frozenset(
     {"idle", "done", "rollback_done", "rollback_failed"}
 )
 
-#: Canonical audit log path (D-15, D-16). Directory is created lazily on
+#: Canonical audit log path. Directory is created lazily on
 #: the first successful ``audit_log_append`` call; never pre-created by
 #: install.sh so the deploy script stays simple.
 AUDIT_LOG_PATH: Path = Path("/var/lib/pv-inverter-master/update-audit.log")
 
-#: Parent-directory mode for the audit log (D-16).
+#: Parent-directory mode for the audit log.
 AUDIT_LOG_DIR_MODE: int = 0o750
 
-#: File mode for the audit log (D-16). Owner read+write, group read.
+#: File mode for the audit log. Owner read+write, group read.
 AUDIT_LOG_FILE_MODE: int = 0o640
 
-#: Outcome enum used in audit log entries (D-19). Every decision taken by
+#: Outcome enum used in audit log entries. Every decision taken by
 #: the /api/update/* handlers — accepted or rejected — produces exactly
 #: one of these values.
 AuditOutcome = Literal[
@@ -97,7 +95,7 @@ AuditOutcome = Literal[
 ]
 
 # ---------------------------------------------------------------------------
-# Module-level asyncio.Lock for serialized audit-log writes (D-17).
+# Module-level asyncio.Lock for serialized audit-log writes.
 #
 # NOTE: This lock is NOT the source of truth for "is an update running".
 # Its sole purpose is to make ``open(path, 'a')`` atomic w.r.t. other
@@ -132,7 +130,6 @@ def _normalize_ip(raw: str | None) -> str:
     ``None``/empty to the literal ``"unknown"`` so dict lookups never
     hit ``KeyError``.
 
-    (Pitfall 2 mitigation.)
     """
     if not raw:
         return "unknown"
@@ -147,7 +144,7 @@ def _normalize_ip(raw: str | None) -> str:
 
 
 async def _audit_csrf_reject(request: web.Request) -> None:
-    """Best-effort audit log for a CSRF rejection (D-19).
+    """Best-effort audit log for a CSRF rejection.
 
     Isolated helper so csrf failures produce an audit line without
     polluting every csrf_middleware branch with try/except. Any error
@@ -179,7 +176,7 @@ async def csrf_middleware(
            Mismatch → 422 ``csrf_mismatch``.
 
     On every 422 rejection the middleware emits one ``422_invalid_csrf``
-    line through :func:`audit_log_append` (D-19 — every outcome in the
+    line through :func:`audit_log_append` (every outcome in the
     closed enum is logged, including CSRF violations that never reach
     the downstream handler). Audit failures are swallowed so a broken
     audit log cannot wedge the CSRF gate.
@@ -191,7 +188,7 @@ async def csrf_middleware(
         ``HttpOnly=False`` (so the browser's client-side JS can read it
         for the header echo).
 
-    This satisfies Pitfall 1: users who POST before any GET still get a
+    Users who POST before any GET still get a
     422 on the first attempt AND a seeded cookie in the rejection
     response, so the next attempt after a reload can succeed.
     """
@@ -255,7 +252,7 @@ def _maybe_seed_csrf_cookie(
 
 
 class RateLimiter:
-    """Per-IP sliding 60-second window rate limiter (D-12, D-13).
+    """Per-IP sliding 60-second window rate limiter.
 
     Memory model: ``dict[str, float]`` keyed on the normalized source IP,
     value = monotonic timestamp of the most recent accepted request.
@@ -286,7 +283,7 @@ class RateLimiter:
         When ``accepted`` is True, ``retry_after_seconds`` is 0. When
         ``accepted`` is False, ``retry_after_seconds`` is a positive
         integer suitable for an HTTP ``Retry-After`` header (RFC 9110
-        §10.2.3 — always integer seconds, never HTTP-date; Pitfall 9).
+        §10.2.3 — always integer seconds, never HTTP-date).
         The minimum returned value when rejected is 1 to avoid the
         client retrying instantly on a boundary.
 
@@ -319,13 +316,13 @@ def is_update_running(status_path: Path | None = None) -> tuple[bool, str]:
     """Return ``(running, current_phase_string)`` by reading the status file.
 
     Source of truth: :func:`pv_inverter_master.updater.status.load_status`
-    (the defensive reader from Phase 45). The webapp process never
+    (the defensive status reader). The webapp process never
     writes the status file — only the root updater does — so the file
     gives a cross-process, restart-surviving view of "is an update in
     flight right now".
 
     ``running`` is True iff the parsed phase is NOT in :data:`IDLE_PHASES`.
-    Pitfall 6 motivates this contract: the status file keeps
+    The status file keeps
     ``current`` populated after ``done`` so the UI can show the last
     result, so checking ``current is not None`` would wedge the system
     after the first successful update.
@@ -333,7 +330,7 @@ def is_update_running(status_path: Path | None = None) -> tuple[bool, str]:
     Fail-open policy: if the status file is unreadable, this function
     returns ``(False, "unknown")``. We prefer an occasional bad "allow"
     over a permanent bad "deny" because the downstream root updater
-    performs its own nonce-dedup and locking (Plan 45-04) which catches
+    performs its own nonce-dedup and locking which catches
     any genuine double-submit at a lower layer.
     """
     try:
@@ -365,9 +362,8 @@ async def audit_log_append(
 ) -> None:
     """Append a JSONL audit entry and return.
 
-    Each call writes exactly one line containing ``{ts, ip, ua, outcome}``
-    per D-15. Concurrent callers are serialized through a module-level
-    :class:`asyncio.Lock` (D-17) so 10 ``asyncio.gather`` calls produce
+    Each call writes exactly one line containing ``{ts, ip, ua, outcome}``. Concurrent callers are serialized through a module-level
+    :class:`asyncio.Lock` so 10 ``asyncio.gather`` calls produce
     10 intact lines (no interleaving, no truncation).
 
     The actual file write runs in the default thread pool executor so
@@ -395,7 +391,7 @@ async def audit_log_append(
         log_path: Override for :data:`AUDIT_LOG_PATH` (used by tests).
         clock: Optional synchronous function returning the timestamp
             string. Defaults to :func:`datetime.now` in UTC, formatted
-            as ``YYYY-MM-DDTHH:MM:SSZ`` (same grammar as Phase 45's
+            as ``YYYY-MM-DDTHH:MM:SSZ`` (same grammar as
             ``now_iso_utc``).
     """
     path = log_path if log_path is not None else AUDIT_LOG_PATH
@@ -432,8 +428,8 @@ def _append_audit_line(path: Path, line: str) -> None:
 
     Why chmod after open: Python's ``open("a")`` respects the process
     ``umask`` when creating the file, which on most systems yields
-    ``0o644`` or ``0o664`` — neither of which matches D-16. A dedicated
-    ``os.chmod`` after creation guarantees the final mode. Existing
+    ``0o644`` or ``0o664`` — neither of which matches the required ``0o640``.
+    A dedicated ``os.chmod`` after creation guarantees the final mode. Existing
     files keep their mode so an admin who tightens permissions after
     the fact is not overridden.
     """

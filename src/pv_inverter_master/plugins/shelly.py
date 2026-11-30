@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Shelly plugin for smart plugs and switches monitoring micro-PV inverters.
 
 Polls Shelly devices over their local HTTP/JSON API, auto-detects Gen1 vs
@@ -6,7 +7,7 @@ current/frequency/energy/temperature data, and encodes it into SunSpec
 Model 103 registers identical to the OpenDTU pattern.
 
 Shelly devices cannot do percentage-based power limiting -- write_power_limit()
-is a no-op. Switch on/off control is handled separately (Phase 29).
+is a no-op. Switch on/off control is handled separately.
 """
 from __future__ import annotations
 

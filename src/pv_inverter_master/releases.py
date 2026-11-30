@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Blue-green release layout helpers (SAFETY-01, SAFETY-02, SAFETY-08).
 
 Pure-function module encapsulating the layout anchors and logic for the
@@ -140,8 +141,8 @@ def select_releases_to_delete(
     * Additionally always protects the directory pointed at by the
       ``current`` symlink, even if it is not among the newest ``keep``
       (e.g. just after a rollback where the older release is live).
-    * Additionally always protects every path in ``protect`` (Phase 45
-      will pass the previous-release directory recorded in
+    * Additionally always protects every path in ``protect`` (the updater
+      passes the previous-release directory recorded in
       update-status.json).
     * ``keep < 1`` is coerced to ``1`` with a warning (never delete all).
     * The retained set is the UNION of "top N newest" and all protected

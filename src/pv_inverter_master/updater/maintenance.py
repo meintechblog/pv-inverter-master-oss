@@ -1,4 +1,5 @@
-"""Maintenance mode for the Phase 45 update flow.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Maintenance mode for the update flow.
 
 Encapsulates the three-state lifecycle that protects Venus OS while the
 updater is restarting the main service:
@@ -21,7 +22,7 @@ updater is restarting the main service:
 MAINTENANCE_STRATEGY
 ====================
 
-Decided empirically in Plan 45-05 Task 1:
+Available write strategies:
 
 - ``"slavebusy"``  (default): reject writes with Modbus exception 0x06
   (DEVICE_BUSY). This is a standard retryable exception; Venus OS's
@@ -32,7 +33,7 @@ Decided empirically in Plan 45-05 Task 1:
 
 - ``"silent_drop"`` (fallback): swallow the write, return success
   without forwarding to the distributor. Used only if live LXC testing
-  in Plan 45-05 Task 5 shows that SlaveBusy causes Venus OS to drop the
+  shows that SlaveBusy causes Venus OS to drop the
   connection — flip this constant in ``proxy.py`` as a one-line rollback.
 """
 from __future__ import annotations
@@ -48,7 +49,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 log = structlog.get_logger(component="updater.maintenance")
 
-# Decision from Plan 45-05 Task 1: slavebusy is the default strategy.
+# Reject writes with a retryable busy exception by default.
 # Rollback by changing this constant to "silent_drop" and redeploying.
 MAINTENANCE_STRATEGY = "slavebusy"
 

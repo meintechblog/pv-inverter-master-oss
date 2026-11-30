@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 /* PV-Inverter-Master — Standort-Karte (vendored Leaflet, no CDN) */
 (function() {
     'use strict';
@@ -30,10 +31,11 @@
     };
     var BASE_ORDER = ['dunkel', 'satellit'];
 
-    // Country borders as a thin line overlay. johan/world.geo.json is a
-    // long-standing low-detail country dataset; served here via the jsDelivr
-    // CDN. Failure is non-fatal — the map just renders without borders.
-    var BORDERS_URL = 'https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json';
+    // Country borders as a thin line overlay, pinned to a fixed commit.
+    // The fetch verifies integrity; to update, replace both the commit below
+    // and the integrity hash in _addBorders with values for the new dataset.
+    // Failure is non-fatal — the map just renders without borders.
+    var BORDERS_URL = 'https://cdn.jsdelivr.net/gh/johan/world.geo.json@34c96bba9c07d2ceb30696c599bb51a5b939b20f/countries.geo.json';
     var bordersData = null;    // cached across re-mounts
 
     var map = null;
@@ -110,7 +112,10 @@
             }).addTo(map);
         }
         if (bordersData) { draw(bordersData); return; }
-        fetch(BORDERS_URL)
+        fetch(BORDERS_URL, {
+            integrity: 'sha384-VZJe0puRWjMAECwbolx5rcjIZQVEyaJtuMLckjqxICjn/numWj1CYN48Iq04fB8c',
+            mode: 'cors'
+        })
             .then(function(r) { return r.json(); })
             .then(function(d) { bordersData = d; draw(d); })
             .catch(function() { /* borders are optional polish */ });

@@ -1,7 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """mDNS discovery for MQTT brokers on the LAN.
 
 Scans for _mqtt._tcp.local. services using zeroconf AsyncZeroconf.
-Manual-only -- triggered via REST endpoint, not at startup (per D-14).
+Manual-only -- triggered via REST endpoint, not at startup.
 """
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ async def discover_mqtt_brokers(timeout: float = 3.0) -> list[dict]:
     """Scan LAN for MQTT brokers advertising _mqtt._tcp.local.
 
     Args:
-        timeout: Scan duration in seconds (default 3.0 per D-15).
+        timeout: Scan duration in seconds (default 3.0).
 
     Returns:
         List of dicts with keys: host (str), port (int), name (str).

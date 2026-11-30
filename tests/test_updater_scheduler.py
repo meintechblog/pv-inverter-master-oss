@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Unit tests for pv_inverter_master.updater.scheduler (CHECK-02, 06, 07).
 
 Tests use real asyncio.sleep with small delays (<= 0.3s) to exercise the
@@ -331,7 +332,7 @@ async def test_successful_check_updates_last_check_at():
 
 
 async def test_none_release_still_updates_last_check_at():
-    """Plan 44 contract: None return = 'no update', still counts as success."""
+    """Contract: None return = 'no update', still counts as success."""
     client = FakeClient([None])
     scheduler = UpdateCheckScheduler(
         github_client=client,

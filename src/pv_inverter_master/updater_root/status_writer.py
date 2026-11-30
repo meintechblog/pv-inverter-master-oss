@@ -1,13 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Atomic phase-progression writer for ``/etc/pv-inverter-master/update-status.json``.
 
 HEALTH-09: the updater calls :meth:`StatusFileWriter.write_phase` at every
 state transition so the main service (reader lives in
 ``updater.status.load_status``) can surface phase info in ``/api/health``
-and Phase 46 can build a progress UI.
+and the progress broadcaster can update the UI.
 
 Mode is ``0o644`` so pv-proxy can read but only root (this module) writes.
-The directory ``/etc/pv-inverter-master/`` is created by install.sh in
-Phase 43; this module never creates it.
+The directory ``/etc/pv-inverter-master/`` is created by install.sh;
+this module never creates it.
 """
 from __future__ import annotations
 

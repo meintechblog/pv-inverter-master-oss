@@ -1,4 +1,5 @@
-"""Unit tests for the rich /api/health endpoint (Plan 45-01).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Unit tests for the rich /api/health endpoint.
 
 Covers HEALTH-01..04:
     - HEALTH-01: Response schema has exactly the 8 required top-level keys.
@@ -6,7 +7,7 @@ Covers HEALTH-01..04:
       (webapp + modbus_server + >=1 device ok).
     - HEALTH-03: venus_os is warn-only — it never flips the overall status
       to degraded.
-    - HEALTH-04: Verified via grep against __main__.py (the Phase 43
+    - HEALTH-04: Verified via grep against __main__.py (the
       healthy-flag writer must still exist untouched). See
       test_health_04_writer_untouched at the bottom of the module.
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 // ===== Sidebar Rendering =====
 
 // 260528-hhj: format a Unix-epoch float into a short German relative-time
@@ -84,8 +85,8 @@ function renderSidebar(devices) {
         container.appendChild(createSidebarGroup('INFLUXDB', [influxDevice]));
     }
 
-    // Phase 46-03 UI-01: SYSTEM group with Software entry ALWAYS visible
-    // (routes to #system/software). Phase 44 CHECK-04 still adorns the entry
+    // UI-01: SYSTEM group with Software entry ALWAYS visible
+    // (routes to #system/software). CHECK-04 still adorns the entry
     // with an update badge when _availableUpdateState.available_update is set.
     container.appendChild(
         createSystemSidebarGroup(
@@ -97,7 +98,7 @@ function renderSidebar(devices) {
     highlightActiveSidebar();
 }
 
-// ===== Phase 44: Available Update handler =====
+// ===== Available Update handler =====
 
 function handleAvailableUpdate(data) {
     _availableUpdateState = data || null;
@@ -175,7 +176,7 @@ function createSystemSidebarGroup(availableUpdate) {
 }
 
 function createSoftwareSidebarEntry(availableUpdate) {
-    // Phase 46-03 UI-01: this entry is ALWAYS rendered (availableUpdate may
+    // UI-01: this entry is ALWAYS rendered (availableUpdate may
     // be null); clicking it navigates to #system/software.
     var entry = document.createElement('a');
     entry.href = '#system/software';

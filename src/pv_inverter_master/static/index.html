@@ -52,7 +52,7 @@
         <input type="file" id="config-file-input" accept=".yaml,.yml" style="display:none">
       </div>
 
-      <!-- Phase 44 CHECK-01: Version display -->
+      <!-- CHECK-01: Version display -->
       <div id="ve-version-footer" class="ve-version-footer" title="">
         <span class="ve-version-footer-text">v&mdash;</span>
       </div>
@@ -75,7 +75,7 @@
       <!-- Device content (JS renders everything here) -->
       <div id="device-content" class="page active"></div>
 
-      <!-- Phase 46-03: SYSTEM > Software page mount point (hash-routed to #system/software) -->
+      <!-- SYSTEM > Software page mount point (hash-routed to #system/software) -->
       <div id="software-root" class="ve-software-root" style="display:none"></div>
     </main>
   </div>
@@ -104,7 +104,7 @@
   <script src="/static/app-locations.js" defer></script>
   <script src="/static/app-init.js" defer></script>
   <script src="/static/map.js" defer></script>
-  <!-- Phase 46-03: software_markdown.js MUST load before software_page.js
+  <!-- software_markdown.js MUST load before software_page.js
        because software_page.js calls window.renderSoftwareMarkdown. -->
   <script src="/static/software_markdown.js" defer></script>
   <script src="/static/software_page.js" defer></script>

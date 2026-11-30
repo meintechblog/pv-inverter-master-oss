@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Atomic trigger file writer for the v8.0 update protocol.
 
 Requirements:
@@ -23,7 +24,7 @@ Design notes:
     updater's PathExistsGlob semantics — exactly what we want.
 
     Producer-side validation is intentionally light: the security root of
-    trust is the **consumer** (Plan 45-03 ``trigger_reader``), which
+    trust is the **consumer** (``trigger_reader``), which
     re-validates against stricter rules (SHA reachability, tag regex).
     This module only catches obvious programmer errors so the wrong shape
     never reaches disk.
@@ -78,8 +79,7 @@ class TriggerPayload:
         requested_at: ISO-8601 UTC timestamp ending with ``"Z"`` (e.g.
             ``"2026-04-10T14:22:00Z"``). Produced by :func:`now_iso_utc`.
         requested_by: Short identifier of the caller (e.g. ``"webapp"``,
-            ``"cli"``, ``"self-test"``). Phase 45 hardcodes ``"webapp"``;
-            Phase 46 will widen this with audit metadata.
+            ``"cli"``, ``"self-test"``).
         nonce: UUID4 string. The consumer dedupes against the last 50
             processed nonces to make retries idempotent.
 
@@ -99,7 +99,7 @@ class TriggerPayload:
         """Raise :class:`ValueError` on any obvious schema violation.
 
         This is defense-in-depth; the security boundary lives in the
-        consumer (Plan 45-03). We validate only what a well-behaved
+        consumer. We validate only what a well-behaved
         producer can check without external I/O:
 
         * ``op`` is in the closed set.

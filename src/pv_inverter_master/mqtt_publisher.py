@@ -1,7 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """MQTT publisher with queue-based decoupling, LWT, HA discovery, and change detection.
 
 Consumes messages from ctx.mqtt_pub_queue and publishes to the configured broker.
-Completely independent from venus_reader.py (per D-03).
+Completely independent from venus_reader.py.
 """
 from __future__ import annotations
 
@@ -43,7 +44,7 @@ async def mqtt_publish_loop(ctx, config, inverters=None, virtual_name="") -> Non
                 will=will,
                 keepalive=30,
             ) as client:
-                # Announce online (per D-06)
+                # Announce online
                 await client.publish(
                     f"{config.topic_prefix}/status",
                     payload="online",
@@ -54,7 +55,7 @@ async def mqtt_publish_loop(ctx, config, inverters=None, virtual_name="") -> Non
                 backoff = 1.0  # reset on successful connect
                 log.info("mqtt_pub_connected", host=config.host, port=config.port)
 
-                # Publish HA discovery configs once on connect (per D-13)
+                # Publish HA discovery configs once on connect
                 if inverters:
                     from pv_inverter_master.mqtt_payloads import (
                         ha_discovery_configs,

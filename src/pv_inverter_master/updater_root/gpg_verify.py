@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Optional GPG SHA256SUMS.asc verification (SEC-05) + SHA256SUMS file check (EXEC-10).
 
 In v8.0 the default is ``allow_unsigned=True`` — the GPG verifier is a
@@ -5,12 +6,11 @@ no-op and every release is accepted as long as its ``SHA256SUMS`` file
 matches the computed hashes. v8.1 will flip the default and require a
 maintainer key on the LXC.
 
-NOTE on Phase 45 runtime status: Plan 45-04 uses a git-based install
+The update runner uses a git-based install
 (``git clone --shared`` + ``git checkout --detach``) where integrity is
 delivered by the git SHA content-hash (EXEC-10 via SHA-1 / later SHA-256
 object format). The SHA256SUMS primitives in this module are therefore
-DORMANT in the v8.0 execution path, reserved for a potential Phase 47
-tarball-alternative install. They are still thoroughly unit-tested.
+unused in the git-based execution path. They are unit-tested separately.
 """
 from __future__ import annotations
 

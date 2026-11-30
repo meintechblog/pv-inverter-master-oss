@@ -1,4 +1,5 @@
-"""Entry point for ``pv-inverter-master-updater.service`` (Phase 45, EXEC-03).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Entry point for ``pv-inverter-master-updater.service`` (EXEC-03).
 
 Runs as ``root`` via the systemd ``Type=oneshot`` unit. Wires the real
 primitives from :mod:`pv_inverter_master.updater_root` into

@@ -1,4 +1,5 @@
-"""Single-shot Modbus write probe — Plan 45-05 Task 5 step 8.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Single-shot Modbus write probe.
 
 Attempts a single write to register 40154 (Model 123 WMaxLimPct) and
 prints the result: OK, DEVICE_BUSY (0x06), or an error. Used to verify

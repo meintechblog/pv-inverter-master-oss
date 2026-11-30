@@ -1,4 +1,5 @@
-/* software_page.js — Phase 46 Plan 03
+// SPDX-License-Identifier: GPL-3.0-only
+/* software_page.js
  *
  * Controller for the #system/software page.
  *
@@ -6,22 +7,22 @@
  *   - Build version / release-notes / progress-checklist / rollback /
  *     update-config cards inside #software-root
  *   - Drive the client state machine: idle -> confirming -> starting ->
- *     running -> success|failed (D-34)
+ *     running -> success|failed
  *   - Disable update buttons during active work via body.ve-update-busy
- *     plus CSS selector `.ve-update-busy .ve-update-action` (D-35, D-36)
+ *     plus CSS selector `.ve-update-busy .ve-update-action`
  *   - Render install-confirm + rollback-confirm dialogs via native
- *     <dialog>.showModal() with Cancel autofocus + ESC close (D-31..D-33)
- *   - Deduplicate WS update_progress messages by monotonic sequence (D-24)
+ *     <dialog>.showModal() with Cancel autofocus + ESC close
+ *   - Deduplicate WS update_progress messages by monotonic sequence
  *   - On WS reconnect, re-fetch /api/version and /api/update/status to
- *     detect post-update stale tab (D-27, Pitfall 4) and replay missed
- *     history entries (D-25)
+ *     detect post-update stale tab and replay missed
+ *     history entries
  *   - Attach X-CSRF-Token header read from pvim_csrf cookie to all
- *     mutating fetch calls (D-07 consumer)
+ *     mutating fetch calls
  *   - Render release notes via window.renderSoftwareMarkdown (NEVER
  *     write HTML strings into the DOM)
- *   - Reuse window.showToast for all user notifications (D-37)
+ *   - Reuse window.showToast for all user notifications
  *   - Show rollback button for 3_600_000 ms after a successful update
- *     via sessionStorage.lastUpdateSuccessAt (D-02)
+ *     via sessionStorage.lastUpdateSuccessAt
  *
  * Public surface:
  *   window.softwarePage = {
@@ -64,7 +65,7 @@
     'rollback_failed'
   ];
 
-  // Mirrors pv_inverter_master.updater.progress.IDLE_PHASES (D-10 reuse).
+  // Mirrors pv_inverter_master.updater.progress.IDLE_PHASES.
   var IDLE_PHASES = {
     'idle': 1,
     'done': 1,
@@ -77,7 +78,7 @@
     'rollback_done': 1
   };
 
-  // Rollback window (D-02): 1 hour fixed in ms.
+  // Rollback window: 1 hour fixed in ms.
   var ROLLBACK_WINDOW_MS = 3600000;
 
   // Human-readable German labels for the 19 phases in the progress checklist.
@@ -103,7 +104,7 @@
     'rollback_failed': 'Rollback fehlgeschlagen'
   };
 
-  // ===== Module state (D-34) =====
+  // ===== Module state =====
 
   var state = {
     phase: 'idle',                // 'idle' | 'confirming' | 'starting' | 'running' | 'success' | 'failed'
@@ -116,8 +117,8 @@
     releaseNotes: '',
     releaseUrl: '',
     releaseTag: '',
-    lastUpdateSuccessAt: null,    // ms since epoch; sessionStorage-backed (D-02)
-    lastSequenceSeen: -1,         // dedupe on WS reconnect (D-25)
+    lastUpdateSuccessAt: null,    // ms since epoch; sessionStorage-backed
+    lastSequenceSeen: -1,         // dedupe on WS reconnect
     phaseElements: {},            // phase_name -> <li> element in the checklist
     rollbackTimerId: null
   };
@@ -143,7 +144,7 @@
     rollbackDlg: null             // rollback confirm dialog
   };
 
-  // Phase 46-05 (CFG-02): originals snapshot for the dirty-tracking
+  // Snapshot of original values for the dirty-tracking
   // Save/Cancel pair on the update-config card. Populated by
   // loadUpdateConfig() after the skeleton is mounted.
   var _cfgOriginals = {
@@ -154,7 +155,7 @@
 
   var initialized = false;
 
-  // ===== CSRF helper (D-07 consumer) =====
+  // ===== CSRF helper =====
 
   function readCsrfCookie() {
     var match = document.cookie.match(/(?:^|;\s*)pvim_csrf=([^;]+)/);
@@ -168,7 +169,7 @@
     return h;
   }
 
-  // ===== State machine + body class toggling (D-35, D-36) =====
+  // ===== State machine + body class toggling =====
 
   function setState(next) {
     state.phase = next;
@@ -191,7 +192,7 @@
     }
   }
 
-  // ===== Install confirm dialog (D-31, D-32, D-33) =====
+  // ===== Install confirm dialog =====
 
   function buildDialog() {
     var dlg = document.createElement('dialog');
@@ -223,7 +224,7 @@
     cancelBtn.type = 'button';
     cancelBtn.className = 've-btn ve-btn--cancel';
     cancelBtn.textContent = 'Abbrechen';
-    cancelBtn.setAttribute('autofocus', 'autofocus'); // D-32 default focus
+    cancelBtn.setAttribute('autofocus', 'autofocus'); // Default focus
     cancelBtn.addEventListener('click', function () {
       dlg.close('cancel');
     });
@@ -269,7 +270,7 @@
     }
   }
 
-  // ===== Rollback confirm dialog (D-31, D-32 also apply to destructive rollback) =====
+  // ===== Rollback confirm dialog =====
 
   function buildRollbackDialog() {
     var dlg = document.createElement('dialog');
@@ -294,7 +295,7 @@
     cancelBtn.type = 'button';
     cancelBtn.className = 've-btn ve-btn--cancel';
     cancelBtn.textContent = 'Abbrechen';
-    cancelBtn.setAttribute('autofocus', 'autofocus'); // D-32 default focus
+    cancelBtn.setAttribute('autofocus', 'autofocus'); // Default focus
     cancelBtn.addEventListener('click', function () {
       dlg.close('cancel');
     });
@@ -332,7 +333,7 @@
     });
   }
 
-  // ===== Install flow — POST /api/update/start (D-20 consumer) =====
+  // ===== Install flow — POST /api/update/start =====
 
   function startInstall() {
     // Need a concrete commit to install. If the server could not resolve
@@ -367,7 +368,7 @@
             'Sicherheitstoken abgelaufen — Seite wird neu geladen',
             'error'
           );
-          // Pitfall 1 fix: stale CSRF cookie triggers a reload.
+          // A stale CSRF cookie triggers a reload.
           setTimeout(function () {
             location.reload();
           }, 1500);
@@ -385,14 +386,14 @@
       });
   }
 
-  // ===== WS update_progress handler (D-23, D-24, D-26) =====
+  // ===== WS update_progress handler =====
 
   function handleWsMessage(msg) {
     if (!msg || msg.type !== 'update_progress') return;
     var data = msg.data || {};
 
     if (typeof data.sequence === 'number') {
-      if (data.sequence <= state.lastSequenceSeen) return; // dedupe (D-24/D-25)
+      if (data.sequence <= state.lastSequenceSeen) return; // dedupe
       state.lastSequenceSeen = data.sequence;
     }
 
@@ -499,7 +500,7 @@
     }
   }
 
-  // ===== WS reconnect + /api/version probe (D-27, Pitfall 4) =====
+  // ===== WS reconnect + /api/version probe =====
 
   function onWsReconnect() {
     // 1. Fetch /api/version — reload if mismatch vs boot snapshot.
@@ -522,7 +523,7 @@
           v.version !== state.bootVersion ||
           v.commit !== state.bootCommit
         ) {
-          // Post-update stale-tab detection (D-27, T-46-07 mitigation).
+          // Post-update stale-tab detection.
           location.reload();
           return;
         }
@@ -531,7 +532,7 @@
         /* silent — /api/version may not exist yet during early boot */
       });
 
-    // 2. Fetch /api/update/status — replay missed history entries (Pitfall 4).
+    // 2. Fetch /api/update/status — replay missed history entries.
     fetch('/api/update/status', { credentials: 'same-origin' })
       .then(function (res) {
         if (!res.ok) return null;
@@ -562,7 +563,7 @@
       });
   }
 
-  // ===== Rollback flow (D-02, D-03) =====
+  // ===== Rollback flow =====
 
   function showRollbackButton() {
     if (els.rollbackCard) {
@@ -609,13 +610,13 @@
   }
 
   function rollback() {
-    // D-31/D-32: destructive action uses ve-dialog, NOT native prompt.
+    // Destructive action uses ve-dialog, NOT native prompt.
     confirmRollback().then(function (ok) {
       if (!ok) return;
       fetch('/api/update/rollback', {
         method: 'POST',
         headers: csrfHeaders(),
-        body: JSON.stringify({ target_sha: 'previous' }), // D-03 sentinel
+        body: JSON.stringify({ target_sha: 'previous' }), // Rollback sentinel
         credentials: 'same-origin'
       })
         .then(function (res) {
@@ -795,9 +796,9 @@
   }
 
   function buildUpdateConfigCard() {
-    // Plan 46-05 (CFG-02): update-config card with dirty-tracking
+    // Update-config card with dirty-tracking
     // Save/Cancel pair reusing the existing ve-cfg-save-pair pattern.
-    // Three inputs wired to PATCH /api/update/config per D-04/D-06.
+    // Three inputs wired to PATCH /api/update/config.
     var card = buildCard('Update-Konfiguration', 've-software-config-card');
     var grid = document.createElement('div');
     grid.className = 've-software-config-grid';
@@ -856,7 +857,7 @@
     return card;
   }
 
-  // ===== Update-config dirty tracking (CFG-02 / D-04 / D-06) =====
+  // ===== Update-config dirty tracking (CFG-02) =====
 
   function _cfgReadInputs() {
     var intervalRaw = els.cfgIntervalInput ? els.cfgIntervalInput.value : '';
@@ -1059,7 +1060,7 @@
     restoreRollbackWindowFromStorage();
     renderVersionCard();
     loadAvailableUpdate();
-    // Phase 46-05 (CFG-02): populate the update-config card with the
+    // Populate the update-config card with the
     // current server values and arm dirty tracking.
     loadUpdateConfig();
   }

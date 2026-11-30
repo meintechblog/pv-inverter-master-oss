@@ -148,7 +148,7 @@ The web interface or the service contacts these third-party services; their term
 - Map tiles: CARTO, Esri
 - Weather radar: RainViewer
 - Address search: Nominatim (OpenStreetMap)
-- Country borders: jsDelivr / GitHub (johan/world.geo.json)
+- Country borders: jsDelivr / GitHub (johan/world.geo.json; pinned commit, integrity-checked)
 - Update check: GitHub API
 
 ## Trademarks

@@ -1,6 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Integration tests for the scheduler callback wiring in __main__.py.
 
-Covers Plan 44-02 CHECK-01/02/07:
+Covers CHECK-01/02/07:
 
 - ``_on_update_available(app_ctx, release)`` mutates AppContext correctly
   for every release/version combination (newer, same, older, unknown,

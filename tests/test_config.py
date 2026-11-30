@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Tests for YAML configuration loading with defaults and overrides."""
 from __future__ import annotations
 
@@ -450,7 +451,7 @@ def test_get_gateway_for_inverter():
     assert get_gateway_for_inverter(cfg, no_match) is None
 
 
-# --- MQTT Publish config tests (Phase 25) ---
+# --- MQTT Publish config tests ---
 
 
 def test_mqtt_publish_config_defaults(tmp_path: Path):

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Tests for MQTT publisher module with queue-based publish loop, LWT, and reconnect."""
 from __future__ import annotations
 
@@ -276,7 +277,7 @@ async def test_queue_full_drops_message():
         pass  # Expected -- message dropped, no exception propagated
 
 
-# ── Phase 26 tests: HA discovery, change detection, retained state ────
+# ── HA discovery, change detection, retained state ────
 
 
 def _make_inverter(**overrides):

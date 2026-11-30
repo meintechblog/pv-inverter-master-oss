@@ -1,4 +1,5 @@
-"""Plan 45-05 Task 2 tests for updater/maintenance.py + proxy.py gate."""
+# SPDX-License-Identifier: GPL-3.0-only
+"""Tests for updater/maintenance.py + proxy.py gate."""
 from __future__ import annotations
 
 import asyncio

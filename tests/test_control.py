@@ -1,12 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Tests for control state, validation, and SunSpec-to-SolarEdge translation.
 
 Tests cover:
 - WMaxLimPct validation (valid/invalid values, NaN detection)
 - SunSpec integer+SF to SolarEdge Float32 register translation
 - ControlState tracking and Model 123 readback
-- ControlState source tracking (Phase 7)
-- OverrideLog ring buffer (Phase 7)
-- EDPC refresh loop with auto-revert (Phase 7)
+- ControlState source tracking
+- OverrideLog ring buffer
+- EDPC refresh loop with auto-revert
 """
 from __future__ import annotations
 
@@ -165,7 +166,7 @@ class TestControlConstants:
         assert SE_CMD_TIMEOUT_REG == 0xF310
 
 
-# ---------- ControlState source tracking (Phase 7) ----------
+# ---------- ControlState source tracking ----------
 
 
 class TestControlStateSourceTracking:
@@ -206,7 +207,7 @@ class TestControlStateSourceTracking:
         assert cs.webapp_revert_at is None
 
 
-# ---------- OverrideLog (Phase 7) ----------
+# ---------- OverrideLog ----------
 
 
 class TestOverrideLog:
@@ -239,7 +240,7 @@ class TestOverrideLog:
         assert events[2]["value"] == 4.0
 
 
-# ---------- EDPC refresh loop (Phase 7) ----------
+# ---------- EDPC refresh loop ----------
 
 
 class TestEdpcRefreshLoop:
@@ -320,7 +321,7 @@ class TestEdpcRefreshLoop:
         plugin.write_power_limit.assert_not_called()
 
 
-# ---------- Lock state (Phase 11) ----------
+# ---------- Lock state ----------
 
 
 class TestControlStateLock:

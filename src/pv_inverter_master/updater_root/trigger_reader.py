@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Trigger file consumer + nonce replay guard.
 
 This module is the security root of trust for the trigger protocol: it
@@ -37,7 +38,7 @@ import structlog
 
 log = structlog.get_logger(component="updater_root.trigger_reader")
 
-#: Canonical dedup store path (Phase 43 created /var/lib/pv-inverter-master
+#: Canonical dedup store path (install.sh creates /var/lib/pv-inverter-master
 #: mode 2775 root:pv-proxy). Only the updater (root) writes here.
 PROCESSED_NONCES_PATH: Path = Path(
     "/var/lib/pv-inverter-master/processed-nonces.json"
@@ -93,7 +94,7 @@ class ValidatedTrigger:
 def validate_tag_regex(tag: str) -> bool:
     """SEC-06: ``True`` iff ``tag`` matches ``^v\\d+\\.\\d+(\\.\\d+)?$``.
 
-    Plan 45-04 will call this against the ``tag_name`` returned by the
+    The update runner calls this against the ``tag_name`` returned by the
     GitHub releases API before accepting any tag->SHA mapping. The
     trigger itself carries a SHA, not a tag, so this function is exposed
     here but not called by :func:`read_and_validate_trigger`.

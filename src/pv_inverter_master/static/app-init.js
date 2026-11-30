@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 // renderMapPage is defined in the map module section below.
 if (typeof renderMapPage !== 'function') {
     window.renderMapPage = function(content) {
@@ -13,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(function(res) { return res.json(); })
         .then(function(data) {
             renderSidebar(data.devices || []);
-            // Phase 46-03: use routeDispatch so #system/software is honored on first load.
+            // Use routeDispatch so #system/software is honored on first load.
             routeDispatch();
         })
         .catch(function() {
@@ -25,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Start WebSocket
     connectWebSocket();
 
-    // Phase 44: initial version fetch fallback — WS push is the primary path,
+    // Initial version fetch fallback — WS push is the primary path,
     // this only runs if WS hasn't delivered available_update within 2 seconds of page load.
     setTimeout(function() {
         if (_availableUpdateState === null) {

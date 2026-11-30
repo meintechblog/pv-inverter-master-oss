@@ -1,4 +1,5 @@
-"""In-app updater routes (Phase 44-46).
+# SPDX-License-Identifier: GPL-3.0-only
+"""In-app updater routes.
 
 Update trigger producer, rollback, status/version reads, check-now and
 the minimal update-config GET/PATCH. CSRF is enforced upstream by
@@ -30,7 +31,7 @@ from pv_inverter_master.updater.status import load_status
 log = structlog.get_logger()
 
 
-# Phase 46 D-12/D-13/D-14: single module-level sliding-window rate limiter
+# Single module-level sliding-window rate limiter
 # Separate rate limiters: install/rollback share one 60s slot, check-now has
 # its own. Prevents "Jetzt prüfen" from burning the install rate limit.
 _update_rate_limiter = RateLimiter()  # type: RateLimiter
@@ -38,7 +39,7 @@ _check_rate_limiter = RateLimiter()   # type: RateLimiter
 
 
 async def broadcast_update_in_progress(app) -> None:
-    """Plan 45-05 RESTART-03: pre-shutdown WebSocket broadcast.
+    """RESTART-03: pre-shutdown WebSocket broadcast.
 
     Fires the ``update_in_progress`` message to every connected client
     so the UI can show a "reconnect in ~10s" banner before the Modbus
@@ -82,7 +83,7 @@ async def _log_and_respond(
 ) -> web.Response:
     """Emit one audit line (unless ``outcome`` is None) and return ``body``.
 
-    Phase 46 D-15/D-19: every /api/update/{start,rollback,check} decision
+    Every /api/update/{start,rollback,check} decision
     that falls into the closed outcome enum — ``accepted``, ``409_conflict``,
     ``429_rate_limited``, ``422_invalid_csrf`` — is recorded via
     :func:`audit_log_append`. Outcomes outside this set (e.g. malformed JSON
@@ -104,25 +105,24 @@ async def _log_and_respond(
 
 
 async def update_start_handler(request: web.Request) -> web.Response:
-    """POST /api/update/start -- EXEC-01, EXEC-02, SEC-07 + Phase 46 guards.
+    """POST /api/update/start -- EXEC-01, EXEC-02, SEC-07 + guards.
 
     Writes a trigger file atomically to ``/etc/pv-inverter-master/update-trigger.json``
     and returns HTTP 202. The actual update work happens in the root helper
     (``pv-inverter-master-updater.service``) triggered by a ``.path`` unit
-    on ``PathModified``. Plan 45-02 shipped the producer half; Plan 46-04
-    hardens this handler with the full guard belt (rate limit, concurrent
-    guard, audit log) and expects CSRF to be enforced upstream by
+    on ``PathModified``. This handler applies rate limiting, a concurrent
+    update guard and audit logging, and expects CSRF to be enforced upstream by
     :func:`pv_inverter_master.updater.security.csrf_middleware`.
 
-    Phase 46 pipeline order (D-20 — mandatory for <100ms latency):
+    Pipeline order (required for <100ms latency):
 
         1. CSRF — enforced by middleware BEFORE reaching this handler.
         2. Rate limit (module-level sliding 60s window per IP).
         3. Concurrent-update guard (reads update-status.json).
-        4. Parse + validate JSON body (existing Phase 45 validation).
+        4. Parse + validate JSON body (existing validation).
         5. Enter maintenance mode + ``update_in_progress`` WS broadcast
-           (Phase 45 SAFETY-09 / RESTART-01/03) BEFORE the write.
-        6. Atomic trigger write (Phase 45 ``write_trigger``).
+           (SAFETY-09 / RESTART-01/03) BEFORE the write.
+        6. Atomic trigger write (``write_trigger``).
         7. Audit-log ``accepted`` and return 202.
 
     Request body (JSON):
@@ -142,7 +142,7 @@ async def update_start_handler(request: web.Request) -> web.Response:
         500 — disk write failed (ENOSPC, EACCES, ...):
             {"error": "trigger_write_failed: <detail>"}
 
-    Latency budget (EXEC-01 / D-20): the handler must complete in <100ms.
+    Latency budget (EXEC-01): the handler must complete in <100ms.
     The write path is sync and tiny — tempfile create, 5-field json.dumps,
     os.replace, chmod — all within the same filesystem as the target.
     The guard prefix is also hot: rate limit is an in-memory dict lookup,
@@ -163,7 +163,7 @@ async def update_start_handler(request: web.Request) -> web.Response:
         write_trigger,
     )
 
-    # (a) Rate limit — 60s sliding window per source IP (D-12/D-13/D-14).
+    # (a) Rate limit — 60s sliding window per source IP.
     accepted, retry_after = _update_rate_limiter.check(request.remote or "unknown")
     if not accepted:
         return await _log_and_respond(
@@ -174,8 +174,8 @@ async def update_start_handler(request: web.Request) -> web.Response:
             extra_headers={"Retry-After": str(retry_after)},
         )
 
-    # (b) Concurrent-update guard — status file is source of truth
-    # (D-10/D-11). The webapp process never writes update-status.json, so
+    # (b) Concurrent-update guard — status file is source of truth.
+    # The webapp process never writes update-status.json, so
     # asyncio.Lock would be a false source of authority after a webapp
     # restart during an update.
     running, phase = is_update_running()
@@ -188,7 +188,7 @@ async def update_start_handler(request: web.Request) -> web.Response:
         )
 
     # (c) Parse body. Malformed JSON is a client bug; not an auditable
-    # outcome per the closed D-15 enum, so we skip the audit write.
+    # outcome per the closed audit outcome enum, so we skip the audit write.
     try:
         body = await request.json()
     except (ValueError, TypeError, json.JSONDecodeError) as exc:
@@ -227,7 +227,7 @@ async def update_start_handler(request: web.Request) -> web.Response:
             request, None, 400, {"error": f"invalid_payload: {exc}"}
         )
 
-    # Plan 45-05 RESTART-01/03: enter maintenance mode + broadcast
+    # RESTART-01/03: enter maintenance mode + broadcast
     # BEFORE writing the trigger. Venus OS will see DEVICE_BUSY on its
     # next Model 123 write during the drain window; connected web UI
     # clients receive the update_in_progress banner.
@@ -271,10 +271,10 @@ async def update_start_handler(request: web.Request) -> web.Response:
 
 
 async def update_rollback_handler(request: web.Request) -> web.Response:
-    """POST /api/update/rollback — Plan 46-04 UI-07, D-03.
+    """POST /api/update/rollback — UI-07.
 
     Writes a rollback trigger with the sentinel ``target_sha="previous"``.
-    The root updater (Plan 45-04) resolves "previous" against the
+    The root updater resolves "previous" against the
     update-status.json history to find the prior version. Same 3-guard
     pipeline as :func:`update_start_handler`; CSRF is enforced by
     :func:`csrf_middleware`.
@@ -310,7 +310,7 @@ async def update_rollback_handler(request: web.Request) -> web.Response:
 
     payload = TriggerPayload(
         op="rollback",
-        target_sha="previous",  # D-03 sentinel
+        target_sha="previous",  # sentinel
         requested_at=now_iso_utc(),
         requested_by="webapp",
         nonce=generate_nonce(),
@@ -351,11 +351,11 @@ async def update_rollback_handler(request: web.Request) -> web.Response:
 
 
 async def version_handler(request: web.Request) -> web.Response:
-    """GET /api/version — D-27.
+    """GET /api/version.
 
     Returns ``{version, commit}`` from the AppContext populated at startup
     by ``__main__`` via :func:`get_current_version` + :func:`get_commit_hash`.
-    Frontend (Plan 46-03) stores this on first load and re-fetches on WS
+    Frontend stores this on first load and re-fetches on WS
     reconnect to detect a post-update restart and trigger ``location.reload()``.
     """
     app_ctx = request.app.get("app_ctx") if hasattr(request.app, "get") else None
@@ -370,7 +370,7 @@ async def version_handler(request: web.Request) -> web.Response:
 
 
 async def update_status_handler(request: web.Request) -> web.Response:
-    """GET /api/update/status — Plan 46-04.
+    """GET /api/update/status.
 
     Returns the full ``{current, history, schema_version}`` payload from
     the defensive status reader. Never raises: :func:`load_status` swallows
@@ -390,9 +390,9 @@ async def update_status_handler(request: web.Request) -> web.Response:
 
 
 async def update_check_handler(request: web.Request) -> web.Response:
-    """POST /api/update/check — Plan 46-04 UI-02 Check-now button.
+    """POST /api/update/check — UI-02 Check-now button.
 
-    Invokes the Phase 44 :class:`UpdateCheckScheduler.check_once` helper
+    Invokes the :class:`UpdateCheckScheduler.check_once` helper
     to force an immediate GitHub Releases poll. Returns
     ``{checked, available, latest_version}``. Rate-limited via the
     dedicated ``_check_rate_limiter`` (separate from the privileged
@@ -449,7 +449,7 @@ async def update_check_handler(request: web.Request) -> web.Response:
 
 
 async def update_config_get_handler(request: web.Request) -> web.Response:
-    """GET /api/update/config — Plan 46-05 CFG-02 / D-04 / D-06.
+    """GET /api/update/config — CFG-02.
 
     Returns the minimal 3-field ``UpdateConfig`` dataclass as JSON. Read
     is unauthenticated (no secrets among the 3 fields) and does NOT
@@ -466,7 +466,7 @@ async def update_config_get_handler(request: web.Request) -> web.Response:
 
 
 async def update_config_patch_handler(request: web.Request) -> web.Response:
-    """PATCH /api/update/config — Plan 46-05 CFG-02 / D-04 / D-06.
+    """PATCH /api/update/config — CFG-02.
 
     Accepts a subset of the 3 allowed keys
     (``github_repo`` / ``check_interval_hours`` / ``auto_install``) and

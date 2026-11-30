@@ -1,9 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """GitHub Releases API client with ETag caching.
 
 Requirements:
-    CHECK-03 (Phase 44): aiohttp client with required headers, 10s timeout,
+    CHECK-03: aiohttp client with required headers, 10s timeout,
         and ETag caching to keep rate-limit friendly.
-    CHECK-06 (Phase 44): Fault tolerance — network errors, 4xx, 5xx, timeouts,
+    CHECK-06: Fault tolerance — network errors, 4xx, 5xx, timeouts,
         and parse errors must NEVER crash the caller. Every failure path
         returns ``None`` and emits a structured log warning.
 
@@ -12,7 +13,7 @@ References:
 
 Design notes:
     The client does NOT own its ``aiohttp.ClientSession``. The caller
-    (Plan 44-02) passes in an existing session — the webapp already keeps
+    passes in an existing session — the webapp already keeps
     one around for Shelly polling — so we avoid spawning a second one.
 
     ETags are persisted to ``/etc/pv-inverter-master/update-state.json``
@@ -74,7 +75,7 @@ class ReleaseInfo:
     Everything is a plain string / bool so ``asdict()`` round-trips cleanly
     through JSON for the ETag cache file. The GitHub response has many more
     fields; we intentionally ignore them to keep the cache small and the
-    parsing surface minimal (STRIDE T-44-02).
+    parsing surface minimal.
     """
 
     tag_name: str
@@ -240,9 +241,7 @@ class GithubReleaseClient:
         CHECK-06 contract: this method NEVER raises. Every exception is
         logged as a warning and results in ``None``. Callers cannot
         distinguish "network failed" from "no release exists" from the
-        return value alone — use the log stream for that. Plan 47 may
-        introduce a richer return type if we need finer fault reporting
-        in the UI.
+        return value alone — use the log stream for that.
         """
         headers = self._build_headers()
         try:

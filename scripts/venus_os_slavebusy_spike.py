@@ -1,11 +1,11 @@
-"""Venus OS SlaveBusy empirical spike — Plan 45-05 Task 0.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Venus OS SlaveBusy empirical spike.
 
 Standalone pymodbus TCP server that returns Modbus exception 0x06
 (Slave Device Busy, ``ExcCodes.DEVICE_BUSY``) for every write to the
 Model 123 register range during a configurable window. Used to measure
 how Venus OS reacts when the proxy signals "busy, come back later"
-during a restart — the strategy decision in Plan 45-05 Task 2 depends
-on the observed behavior.
+during a restart, to evaluate the maintenance-mode write strategy.
 
 USAGE ON LXC (root):
 

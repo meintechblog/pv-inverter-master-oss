@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Boot-time recovery hook (SAFETY-04).
 
 Runs as root via pv-inverter-master-recovery.service BEFORE the main service
@@ -33,12 +34,12 @@ from pv_inverter_master.releases import (
 PENDING_MARKER_PATH: Path = Path("/var/lib/pv-inverter-master/update-pending.marker")
 LAST_BOOT_SUCCESS_PATH: Path = Path("/var/lib/pv-inverter-master/last-boot-success.marker")
 
-#: Phase 45-04 — tmpfs flag touched by ``updater_root.runner`` while an
+#: Temporary flag on tmpfs touched by ``updater_root.runner`` while an
 #: update is in flight. When this file exists, the recovery hook skips
 #: rollback because the updater is actively managing the restart cycle
 #: and will handle rollback itself via HealthChecker. Because the file
 #: lives on ``/run`` (tmpfs), it vanishes automatically on every reboot,
-#: which preserves the Phase 43 recovery guarantee at actual boot time.
+#: which preserves the recovery guarantee at actual boot time.
 #:
 #: NOT placed inside /run/pv-inverter-master/ because that is the
 #: main service's RuntimeDirectory, which systemd destroys whenever
@@ -74,7 +75,7 @@ log = structlog.get_logger(component="recovery")
 class PendingMarker:
     """Schema v1 representation of the update-pending marker.
 
-    Written by the privileged updater (Phase 45) BEFORE the symlink flip, and
+    Written by the privileged updater BEFORE the symlink flip, and
     consumed by recovery.py on the subsequent boot to decide whether to roll
     back.
     """
@@ -184,7 +185,7 @@ def recover_if_needed(
         log.info("no_pending_marker")
         return "no_pending"
 
-    # Phase 45-04: the updater manages its own restart + health + rollback
+    # The updater manages its own restart + health + rollback
     # cycle. While an update is in flight the main service restarts twice
     # (once for the new release, possibly once for rollback) and recovery
     # must NOT interfere. The updater creates

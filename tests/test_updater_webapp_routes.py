@@ -1,6 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Unit tests for GET /api/update/available and broadcast_available_update.
 
-Covers Plan 44-02 CHECK-05 (endpoint response shape) and CHECK-06
+Covers CHECK-05 (endpoint response shape) and CHECK-06
 (last_check_failed_at surfaced to the UI). Uses aiohttp.test_utils
 make_mocked_request so no TCP server is spun up -- the handler is
 exercised directly against a mocked Request object.
@@ -184,10 +185,10 @@ async def test_broadcast_available_update_missing_app_ctx(app_with_ctx):
 
 
 # ===========================================================================
-# Phase 46 Plan 04: Route wiring tests (D-20, D-21, D-27, D-41)
+# Route wiring tests
 # ---------------------------------------------------------------------------
-# These tests pin the integration between Plan 46-01 (security belt) and
-# Plan 46-02 (progress broadcaster) with webapp.py's new route table +
+# These tests pin the integration between the security helpers and
+# progress broadcaster with webapp.py's new route table +
 # hardened update_start_handler. They must all hold together in one test
 # file so the <100ms latency regression stays adjacent to the CSRF / rate
 # limit / audit-log coverage.
@@ -264,7 +265,7 @@ class _StubAppCtx:
     ) -> None:
         self.current_version = current_version
         self.current_commit = current_commit
-        # Phase 44 fields surfaced by /api/update/available.
+        # Fields surfaced by /api/update/available.
         self.available_update = None
         self.update_last_check_at = None
         self.update_last_check_failed_at = None
@@ -370,7 +371,7 @@ def _csrf_headers(client: TestClient) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Middleware + broadcaster registration (D-41)
+# Middleware + broadcaster registration
 # ---------------------------------------------------------------------------
 
 
@@ -411,7 +412,7 @@ async def test_progress_broadcaster_started_on_app_startup(
 
 
 # ---------------------------------------------------------------------------
-# /api/version (D-27)
+# /api/version
 # ---------------------------------------------------------------------------
 
 
@@ -501,7 +502,7 @@ async def test_update_check_endpoint_reports_unavailable_when_not_newer(
 
 
 # ---------------------------------------------------------------------------
-# /api/update/start happy path + <100ms latency (D-20, D-21)
+# /api/update/start happy path + <100ms latency
 # ---------------------------------------------------------------------------
 
 
@@ -527,7 +528,7 @@ async def test_update_start_returns_202_under_100ms(
     )
     dt = _time.monotonic() - t0
     assert resp.status == 202, await resp.text()
-    assert dt < 0.1, f"start latency {dt * 1000:.1f}ms exceeds 100ms budget (D-20)"
+    assert dt < 0.1, f"start latency {dt * 1000:.1f}ms exceeds 100ms budget"
 
 
 async def test_update_start_with_valid_csrf_returns_202(
@@ -605,7 +606,7 @@ async def test_update_start_writes_trigger_file_atomically(
 
 
 # ---------------------------------------------------------------------------
-# Rate-limit (D-12/D-13/D-14)
+# Rate-limit
 # ---------------------------------------------------------------------------
 
 
@@ -647,7 +648,7 @@ async def test_update_start_429_includes_retry_after_header(
 
 
 # ---------------------------------------------------------------------------
-# Concurrent guard (D-10, D-11)
+# Concurrent guard
 # ---------------------------------------------------------------------------
 
 
@@ -674,7 +675,7 @@ async def test_update_start_when_phase_running_returns_409(
 
 
 # ---------------------------------------------------------------------------
-# Audit log (D-15..D-19)
+# Audit log
 # ---------------------------------------------------------------------------
 
 
@@ -763,7 +764,7 @@ async def test_update_start_audit_log_422_outcome(
 
 
 # ---------------------------------------------------------------------------
-# /api/update/rollback (D-03)
+# /api/update/rollback
 # ---------------------------------------------------------------------------
 
 
@@ -867,9 +868,8 @@ async def test_existing_update_start_endpoint_still_exposed(webapp_client):
 def test_phase_order_js_matches_python_phases():
     """Assert PHASE_ORDER in software_page.js == PHASES frozenset.
 
-    Plan 46-03 creates software_page.js; when this test runs before
-    that plan lands, the JS file is absent and we skip rather than
-    fail (the test's purpose is drift detection once both exist).
+    Compare the software page's phase order with the Python vocabulary.
+    Skip when software_page.js is absent.
     """
     js_path = (
         _Path(__file__).parent.parent
@@ -879,7 +879,7 @@ def test_phase_order_js_matches_python_phases():
         / "software_page.js"
     )
     if not js_path.exists():
-        _pytest.skip("software_page.js not yet created (Plan 46-03)")
+        _pytest.skip("software_page.js not yet created")
 
     content = js_path.read_text(encoding="utf-8")
     # Expect: const PHASE_ORDER = [ "trigger_received", ... ];
@@ -908,7 +908,7 @@ def test_phase_order_js_matches_python_phases():
 
 
 # ===========================================================================
-# Phase 46 Plan 05: GET/PATCH /api/update/config (CFG-02 / D-04 / D-06)
+# GET/PATCH /api/update/config (CFG-02)
 # ---------------------------------------------------------------------------
 # These tests pin the minimal UpdateConfig contract end-to-end through
 # create_webapp + csrf_middleware. They use the existing webapp_client

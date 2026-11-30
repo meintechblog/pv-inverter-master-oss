@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Unit tests for recovery.py (SAFETY-04).
 
 All tests use ``tmp_path`` for filesystem operations — no test touches
@@ -301,7 +302,7 @@ def test_recover_rolled_back(tmp_path: Path):
 
 
 def test_recover_updater_active_skips_rollback(tmp_path: Path):
-    """Phase 45-04: when the updater-active tmpfs flag is set, recovery
+    """When the updater-active tmpfs flag is set, recovery
     must NOT roll back — the updater is managing the restart cycle
     itself and will handle rollback via HealthChecker if needed.
     """
@@ -331,7 +332,7 @@ def test_recover_updater_active_skips_rollback(tmp_path: Path):
 
 def test_recover_updater_active_flag_missing_falls_through(tmp_path: Path):
     """When the updater-active flag does not exist, recovery runs its
-    normal path and rolls back as Phase 43 specified.
+    normal path and rolls back the pending update.
     """
     releases_root, v1, v2 = _setup_releases(tmp_path)
     marker = tmp_path / "marker"

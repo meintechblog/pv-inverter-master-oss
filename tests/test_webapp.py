@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Tests for the aiohttp webapp API endpoints."""
 from __future__ import annotations
 
@@ -115,8 +116,8 @@ async def test_status_endpoint(client):
 async def test_health_endpoint(client):
     """GET /api/health returns the rich component-level schema (HEALTH-01).
 
-    The pre-Phase-45 schema (poll_success_rate, cache_stale, etc.) was
-    replaced in Plan 45-01. Derivation paths are covered in detail in
+    The endpoint exposes component-level health instead of poll_success_rate
+    and cache_stale. Derivation paths are covered in detail in
     tests/test_health_endpoint.py; this test just sanity-checks the wire
     contract served through the full aiohttp stack.
     """
@@ -292,7 +293,7 @@ async def test_power_limit_set_accepted_locally(client, shared_ctx):
     assert shared_ctx.control_state.wmaxlimpct_raw == 75
 
 
-# ---------- POST /api/venus-lock (Phase 11) ----------
+# ---------- POST /api/venus-lock ----------
 
 
 async def test_venus_lock_endpoint_lock(client, shared_ctx):
@@ -330,7 +331,7 @@ async def test_venus_lock_endpoint_invalid_json(client):
     assert resp.status == 400
 
 
-# ---------- Venus config de-hardcode tests (Phase 13) ----------
+# ---------- Venus config de-hardcode tests ----------
 
 
 async def test_venus_write_no_config(client):
@@ -358,7 +359,7 @@ async def test_venus_dbus_no_config(client):
     assert "not configured" in data["error"].lower()
 
 
-# ---------- Venus config API tests (Phase 14) ----------
+# ---------- Venus config API tests ----------
 
 
 async def test_config_get_returns_venus(client):
@@ -461,7 +462,7 @@ async def test_status_venus_mqtt_state(client, shared_ctx):
     assert data["venus_os"] == "disconnected"
 
 
-# ---------- Venus OS Auto-Detection (Phase 15) ----------
+# ---------- Venus OS Auto-Detection ----------
 
 
 class TestVenusAutoDetect:
@@ -502,7 +503,7 @@ def test_no_hardcoded_ips_webapp():
     assert "aabbccdd0007" not in source, "Hardcoded PORTAL_ID in webapp package"
 
 
-# ---------- Multi-Inverter CRUD endpoints (Phase 18) ----------
+# ---------- Multi-Inverter CRUD endpoints ----------
 
 
 async def test_inverters_list(client):
@@ -656,7 +657,7 @@ async def test_config_save_old_format(client):
     assert active.host == "203.0.113.77"
 
 
-# ---------- Scanner background task (Phase 20) ----------
+# ---------- Scanner background task ----------
 
 
 async def test_scanner_discover_returns_started(client):
@@ -698,7 +699,7 @@ async def test_config_save_new_format(client):
     assert config.inverters[1].enabled is False
 
 
-# ---------- Device-centric API endpoints (Phase 24) ----------
+# ---------- Device-centric API endpoints ----------
 
 
 async def test_devices_list(client, shared_ctx):
@@ -864,7 +865,7 @@ async def test_distributor_get_device_limits():
     assert limits == {"dev1": 75.0, "dev2": 100.0}
 
 
-# --- Shelly Switch Route Tests (Phase 29) ---
+# --- Shelly Switch Route Tests ---
 
 class TestShellySwitchRoute:
     """CTRL-01: POST /api/devices/{id}/shelly/switch endpoint."""
@@ -979,7 +980,7 @@ class TestShellyThrottleDefault:
 
 
 # ---------------------------------------------------------------------------
-# Phase 36: Enriched contributions and preset config
+# Enriched contributions and preset config
 # ---------------------------------------------------------------------------
 
 async def test_virtual_snapshot_includes_throttle_metadata(client, shared_ctx):

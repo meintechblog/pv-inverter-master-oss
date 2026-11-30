@@ -1,5 +1,6 @@
-"""Phase 46 progress broadcaster: polls update-status.json and pushes
-`update_progress` WS messages. Per 46-CONTEXT.md D-22..D-26.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Progress broadcaster: polls update-status.json and pushes
+`update_progress` WS messages.
 
 Design:
     * A single module-level asyncio.Task (one per webapp process) reads
@@ -10,19 +11,15 @@ Design:
       `{"type": "update_progress", "data": {...}}` WS message to every
       registered ws client.
     * Dedupe uses the monotonic `sequence` field on history entries if
-      present. Phase 45's `updater_root/status_writer.py` does NOT write
-      `sequence` (see status_writer.py:112-130), so the broadcaster falls
-      back to the entry's index in `history[]` per RESEARCH.md Pattern 4
-      line 239 ("sequence is the index of the entry in history[]"). This
-      keeps the broadcaster working with real Phase 45 output without a
-      status-writer bump.
+      present. `updater_root/status_writer.py` does not write `sequence`,
+      so the broadcaster falls back to the entry's index in `history[]`.
     * The task is wrapped in belt-and-braces exception handling — a
       malformed status file, a load_status() crash, or a dead WS client
       must never take the task down. A downed progress broadcaster would
       freeze the UI's 17-phase checklist without any error signal.
 
 No coupling to webapp.py — the module talks to the aiohttp `app` dict
-contract only (`app["ws_clients"]`). Plan 46-04 wires
+contract only (`app["ws_clients"]`). The webapp wires
 :func:`start_broadcaster` into `create_webapp` on_startup and
 :func:`stop_broadcaster` into on_cleanup.
 """
@@ -38,21 +35,20 @@ from aiohttp import web
 
 from pv_inverter_master.updater.status import current_phase, load_status
 
-#: Active polling interval while an update is in progress (D-22).
+#: Active polling interval while an update is in progress.
 ACTIVE_POLL_INTERVAL_S: float = 0.5
 
-#: Idle polling interval when current_phase is in :data:`IDLE_PHASES` (D-22).
+#: Idle polling interval when current_phase is in :data:`IDLE_PHASES`.
 IDLE_POLL_INTERVAL_S: float = 5.0
 
-#: Terminal/quiescent phases — see 46-CONTEXT.md D-10 + Pitfall 6 in
-#: 46-RESEARCH.md. Phase 45 keeps `current` populated after `done` so that
-#: the UI can show the last outcome; a correct guard must check the phase
-#: name, not `current is not None`.
+#: Terminal/quiescent phases. The status writer keeps `current`
+#: populated after `done` so the UI can show the last outcome. A guard must
+#: check the phase name, not `current is not None`.
 IDLE_PHASES: frozenset[str] = frozenset(
     {"idle", "done", "rollback_done", "rollback_failed"}
 )
 
-#: WS message type for progress updates (D-23).
+#: WS message type for progress updates.
 WS_MESSAGE_TYPE: str = "update_progress"
 
 #: aiohttp app dict key used by :func:`start_broadcaster` /
@@ -89,7 +85,7 @@ class ProgressBroadcaster:
         self._stop = asyncio.Event()
 
     # ------------------------------------------------------------------
-    # Interval selection (D-22)
+    # Interval selection
 
     def _next_interval(self, phase: str) -> float:
         """Return the poll interval for the given phase name."""
@@ -166,8 +162,8 @@ class ProgressBroadcaster:
         """Return the monotonic sequence for an entry.
 
         Prefers an explicit ``sequence`` field (dict or attribute), falls
-        back to the entry's index in ``history[]`` when absent (Phase 45
-        status_writer does not currently write the field). Returns
+        back to the entry's index in ``history[]`` when absent (the
+        status writer does not currently write the field). Returns
         ``None`` for malformed (non-int) sequence values — those entries
         are silently dropped rather than crashing the broadcaster.
         """
@@ -187,7 +183,7 @@ class ProgressBroadcaster:
         return None
 
     def _envelope(self, entry: Any, sequence: int) -> str:
-        """Build the JSON envelope for one history entry (D-23)."""
+        """Build the JSON envelope for one history entry."""
         if isinstance(entry, dict):
             data = dict(entry)
         else:
@@ -211,7 +207,7 @@ class ProgressBroadcaster:
     async def _broadcast(self, payload: str) -> None:
         """Send `payload` to every ws client; evict dead ones.
 
-        Mirrors the Phase 44 `broadcast_available_update` pattern so ws
+        Mirrors the `broadcast_available_update` pattern so ws
         lifecycle semantics stay consistent across all push paths.
         """
         clients = None
@@ -285,7 +281,7 @@ class ProgressBroadcaster:
 
 # ---------------------------------------------------------------------------
 # App lifecycle helpers (called by create_webapp on_startup / on_cleanup
-# in Plan 46-04).
+# in webapp/app.py).
 
 
 async def start_broadcaster(app: web.Application) -> None:

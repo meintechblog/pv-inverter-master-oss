@@ -1,17 +1,18 @@
-"""Unit tests for pv_inverter_master.updater.progress (UI-02, Phase 46).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Unit tests for pv_inverter_master.updater.progress (UI-02).
 
 Hermetic — every test builds a fake app dict with a set of FakeWs clients
 and monkeypatches `load_status` to return a controlled UpdateStatus-like
 object. No real status file is read.
 
-Contract under test (per 46-CONTEXT.md D-22..D-26):
+Contract under test:
   * A single asyncio.Task polls `update-status.json` every 500ms while
     current_phase() is not in IDLE_PHASES, and backs off to 5s when idle.
   * Each new history[] entry emits exactly one
     `{"type": "update_progress", "data": {...}}` WS message.
-  * Dedupe via the monotonic `sequence` field on history entries (Phase
-    45 does not currently write this field, so the broadcaster falls back
-    to the entry's index in history[] per RESEARCH.md Pattern 4).
+  * Dedupe via the monotonic `sequence` field on history entries (the status writer
+    does not currently write this field, so the broadcaster falls back
+    to the entry's index in history[]).
   * Missing file / malformed status / dead WS clients must not crash the
     task.
 """
@@ -103,7 +104,7 @@ def _all_sent_payloads(app: dict) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Core poll-once emission contract (D-23, D-24)
+# Core poll-once emission contract
 # ---------------------------------------------------------------------------
 
 
@@ -266,7 +267,7 @@ async def test_poll_once_envelope_data_includes_phase_at_sequence_error(
 
 
 # ---------------------------------------------------------------------------
-# Interval selection (D-22)
+# Interval selection
 # ---------------------------------------------------------------------------
 
 
@@ -330,7 +331,7 @@ async def test_broadcaster_transitions_from_idle_to_running_picks_up_within_one_
 
 
 # ---------------------------------------------------------------------------
-# Lifecycle (D-40)
+# Lifecycle
 # ---------------------------------------------------------------------------
 
 
@@ -429,13 +430,10 @@ async def test_dead_ws_clients_are_discarded_from_set(
 async def test_poll_once_falls_back_to_index_when_sequence_field_missing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Phase 45 status_writer.py does NOT write a `sequence` field on
-    history entries (verified in updater_root/status_writer.py:126). The
+    """status_writer.py does NOT write a `sequence` field on
+    history entries. The
     broadcaster must fall back to the entry's index in history[] so real
-    Phase 45 output is broadcastable without a status-writer bump.
-
-    Per RESEARCH.md Pattern 4 line 239: `sequence` is the index of the
-    entry in history[].
+    status output is broadcastable without changing the writer.
     """
     history = [
         {"phase": "trigger_received", "at": "t0"},  # NO sequence field

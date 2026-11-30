@@ -1,12 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """UpdateCheckScheduler — asyncio task that polls GitHub Releases.
 
 Requirements:
-    CHECK-02 (Phase 44): Background scheduler as asyncio Task in main loop,
+    CHECK-02: Background scheduler as asyncio Task in main loop,
         polling GitHub Releases hourly by default.
-    CHECK-06 (Phase 44): Fault tolerant — any error logs a warning and the
+    CHECK-06: Fault tolerant — any error logs a warning and the
         loop continues. CancelledError is the only exception allowed to
         propagate (that's the asyncio contract for clean shutdown).
-    CHECK-07 (Phase 44): If a WebSocket client is connected (user is live
+    CHECK-07: If a WebSocket client is connected (user is live
         in the dashboard), defer the check to the next interval so we don't
         poll during an active session.
 
@@ -15,8 +16,8 @@ References:
 
 Design notes:
     The scheduler is intentionally minimal — no cron, no drift correction,
-    no jitter. The interval is "approximately every N seconds" and that's
-    exactly what Phase 44 needs. A user-active probe happens at the top of
+    no jitter. The interval is "approximately every N seconds".
+    A user-active probe happens at the top of
     every iteration; probe failures DO NOT skip the check, they fall
     through (log a warning and try anyway) so a broken probe can't lock
     out updates forever.
@@ -25,8 +26,6 @@ Design notes:
     failures only — i.e., exceptions bubbling out of fetch_latest_release
     or the user callback. Network errors swallowed inside the client
     itself are not reflected here (the client's own logs surface those).
-    Phase 47 may introduce a richer FetchResult to distinguish
-    "no release" from "network failed" at this layer.
 """
 from __future__ import annotations
 
@@ -44,11 +43,11 @@ from pv_inverter_master.updater.github_client import (
 
 log = structlog.get_logger(component="updater.scheduler")
 
-#: CHECK-02: 1h default interval. Tunable via config in Plan 44-02.
+#: CHECK-02: 1h default interval. Tunable via configuration.
 DEFAULT_INTERVAL_SECONDS = 3600.0
 
 #: Initial delay after service start — avoids hammering GitHub on
-#: restart loops. STRIDE T-44-05 (DoS mitigation).
+#: restart loops.
 DEFAULT_INITIAL_DELAY_SECONDS = 60.0
 
 
@@ -169,14 +168,14 @@ class UpdateCheckScheduler:
     async def check_once(self) -> Optional[ReleaseInfo]:
         """Force a single check cycle without waiting for the loop timer.
 
-        Phase 46 UI-02: wired into ``POST /api/update/check`` so the user
+        UI-02: wired into ``POST /api/update/check`` so the user
         can click "Check for updates" and get an immediate answer rather
         than waiting up to an hour for the next scheduler tick.
 
         This bypasses the active-user probe (the user is clearly active
         if they just clicked the button) but still runs through the real
         GitHub client + callback so the result flows back into
-        ``app_ctx.available_update`` via the normal Phase 44 pipeline.
+        ``app_ctx.available_update`` via the normal pipeline.
 
         Returns the :class:`ReleaseInfo` if a release is surfaced, or
         ``None`` when the repo has no releases / the latest matches the

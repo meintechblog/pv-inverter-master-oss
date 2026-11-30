@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """DashboardCollector: decode raw Modbus registers into physical units.
 
 Called once per successful poll cycle in _poll_loop. Produces a structured
@@ -248,7 +249,7 @@ class DashboardCollector:
                 "clamp_max_pct": getattr(control_state, "clamp_max_pct", 100),
             }
 
-        # Build venus_os section (Phase 11: lock state)
+        # Build venus_os section (lock state)
         venus_os: dict = {}
         if control_state is not None:
             venus_os = {

@@ -1,7 +1,8 @@
-"""Orchestrator state machine for the privileged updater (Phase 45).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Orchestrator state machine for the privileged updater.
 
-:class:`UpdateRunner` composes the Plan 45-03 primitives + Plan 45-04
-healthcheck + status writer + pip ops into an end-to-end update cycle:
+:class:`UpdateRunner` composes backup and checkout operations,
+health checks, status writes and package installation into an end-to-end update cycle:
 
     trigger_received
       -> validate SHA on main (EXEC-04)
@@ -24,7 +25,7 @@ Single-rollback cap (HEALTH-08): ``_rollback_count`` is checked at the
 top of :meth:`UpdateRunner._rollback`. A second call writes
 ``rollback_failed`` and returns immediately.
 
-PENDING marker is written BEFORE the symlink flip so Phase 43
+PENDING marker is written BEFORE the symlink flip so
 ``recovery.py`` can flip back on the next boot if the updater dies
 mid-flip. Order is enforced by ``test_pending_marker_written_before_flip``.
 
@@ -82,7 +83,7 @@ EXIT_ROLLBACK_FAILED = 3
 def atomic_symlink_flip(current_link: Path, new_target: Path) -> None:
     """POSIX-atomic symlink replacement via tmp + os.replace.
 
-    Mirrors the pattern used by Phase 43 ``recovery._atomic_symlink_flip``.
+    Mirrors the pattern used by ``recovery._atomic_symlink_flip``.
     Either the old or the new symlink exists on disk — never neither.
     """
     tmp = current_link.with_name(current_link.name + ".new")
@@ -99,7 +100,7 @@ def write_pending_marker(
     created_at: float,
     reason: str = "update",
 ) -> None:
-    """Write the Phase 43 PendingMarker schema atomically.
+    """Write the PendingMarker schema atomically.
 
     Importing :class:`PendingMarker` from ``pv_inverter_master.recovery``
     is allowed by the trust boundary (recovery is on the allowlist).
@@ -248,8 +249,8 @@ class UpdateRunner:
         """
         self._status = self._p.status_writer_factory()
         status = self._status
-        # Phase 45-04: raise the updater-active flag (on tmpfs) so the
-        # Phase 43 recovery hook skips rollback during the in-flight
+        # Raise the updater-active flag (on tmpfs) so the
+        # recovery hook skips rollback during the in-flight
         # systemctl restart we are about to issue. The flag is cleared in
         # the finally block below, regardless of outcome.
         self._raise_updater_active_flag()
@@ -546,7 +547,7 @@ class UpdateRunner:
             return EXIT_FAILURE
         finally:
             # Always drop the updater-active flag so a subsequent real
-            # boot can engage Phase 43 recovery normally.
+            # boot can engage recovery normally.
             self._drop_updater_active_flag()
 
     # ------------------------------------------------------------------

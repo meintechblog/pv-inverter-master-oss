@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Application assembler: wires middleware, app state and the route
 table, then returns a configured aiohttp ``AppRunner``.
 """
@@ -132,7 +133,7 @@ async def create_webapp(
     app["_scan_running"] = False
     app["ws_clients"] = weakref.WeakSet()
 
-    # Phase 46 D-22/D-23: start the update-status.json poll + WS broadcaster
+    # Start the update-status.json poll + WS broadcaster
     # on startup and stop it on cleanup. Stores the singleton under
     # app["progress_broadcaster"].
     app.on_startup.append(start_broadcaster)
@@ -142,16 +143,16 @@ async def create_webapp(
     app.router.add_get("/", index_handler)
     app.router.add_get("/api/status", status_handler)
     app.router.add_get("/api/health", health_handler)
-    # Phase 44: Passive Version Badge (CHECK-05)
+    # Passive Version Badge (CHECK-05)
     app.router.add_get("/api/update/available", update_available_handler)
-    # Phase 45-02: EXEC-01, EXEC-02 — update trigger producer
+    # EXEC-01, EXEC-02 — update trigger producer
     app.router.add_post("/api/update/start", update_start_handler)
-    # Phase 46 Plan 04 (D-27, D-41): new update routes
+    # Update routes
     app.router.add_get("/api/version", version_handler)
     app.router.add_get("/api/update/status", update_status_handler)
     app.router.add_post("/api/update/rollback", update_rollback_handler)
     app.router.add_post("/api/update/check", update_check_handler)
-    # Phase 46 Plan 05 (CFG-02 / D-04 / D-06): update-config GET+PATCH.
+    # Update-config GET+PATCH.
     app.router.add_get("/api/update/config", update_config_get_handler)
     app.router.add_patch("/api/update/config", update_config_patch_handler)
     app.router.add_get("/api/config", config_get_handler)
@@ -195,7 +196,7 @@ async def create_webapp(
     app.router.add_post("/api/inverters", inverters_add_handler)
     app.router.add_put("/api/inverters/{id}", inverters_update_handler)
     app.router.add_delete("/api/inverters/{id}", inverters_delete_handler)
-    # Device-centric GET endpoints (Phase 24)
+    # Device-centric GET endpoints
     app.router.add_get("/api/devices", devices_list_handler)
     app.router.add_get("/api/devices/virtual/snapshot", virtual_snapshot_handler)
     app.router.add_get("/api/devices/{id}/snapshot", device_snapshot_handler)

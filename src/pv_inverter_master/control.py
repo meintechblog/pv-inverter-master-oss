@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Control state, validation, and SunSpec-to-SolarEdge translation.
 
 Manages the Model 123 Immediate Controls write path:
@@ -119,11 +120,11 @@ class ControlState:
         self.wmaxlim_ena: int = 0
         self.wmaxlimpct_raw: int = 0
         self.scale_factor: int = WMAXLIMPCT_SF
-        # Phase 7: source tracking and auto-revert
+        # Source tracking and auto-revert
         self.last_source: str = "none"              # "none" | "venus_os" | "webapp"
         self.last_change_ts: float = 0.0            # time.time() of last change
         self.webapp_revert_at: float | None = None  # monotonic deadline for auto-revert
-        # Phase 11: Venus OS lock state
+        # Venus OS lock state
         self.is_locked: bool = False
         self.lock_expires_at: float | None = None   # time.monotonic() deadline
         # Power clamp: min/max bounds for Venus OS regulation (in %)
@@ -158,7 +159,7 @@ class ControlState:
         Writes to two files for belt-and-braces redundancy:
 
         1. ``_LAST_LIMIT_FILE`` (legacy, kept for the UI state path).
-        2. ``state_file.STATE_FILE_PATH`` — Plan 45-05 SAFETY-09 wiring.
+        2. ``state_file.STATE_FILE_PATH`` — SAFETY-09 wiring.
            Merges with any existing state so night_mode_active is
            preserved when only the power limit changes.
         """
@@ -171,7 +172,7 @@ class ControlState:
                 }, f)
         except OSError:
             pass
-        # Plan 45-05 SAFETY-09: also mirror to state.json.
+        # SAFETY-09: also mirror to state.json.
         try:
             from pv_inverter_master import state_file
 
@@ -409,7 +410,7 @@ async def edpc_refresh_loop(
     while True:
         await asyncio.sleep(interval)
 
-        # Phase 11: check lock expiry before other checks
+        # Check lock expiry before other checks
         if control_state.check_lock_expiry():
             override_log.append("system", "unlock", None, "auto-unlock after timeout")
             if broadcast_fn is not None:

@@ -1,11 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Sungrow SG-RT inverter plugin.
 
 Polls Sungrow SG-RT series inverters via Modbus TCP (function code 0x04,
 input registers) and translates Sungrow-specific register data into SunSpec
 Model 103 uint16 register arrays for DashboardCollector compatibility.
 
-Phase 38 is read-only -- write_power_limit is a safe no-op.
-Power control will be added in Phase 41.
+Power control is read-only -- write_power_limit is a safe no-op.
 """
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ class SungrowPlugin(InverterPlugin):
         self.rated_power = rated_power
         # Only Modbus path: the per-host gateway (see modbus_gateway.py).
         self._gateway: ModbusGateway | None = None
-        # Cached DC channel data for dashboard use in Phase 39
+        # Cached DC channel data for dashboard use
         self.dc_channels: list[dict] = []
 
     @property
@@ -334,14 +334,10 @@ class SungrowPlugin(InverterPlugin):
         return regs
 
     async def write_power_limit(self, enable: bool, limit_pct: float, *, force: bool = False) -> WriteResult:
-        """No-op power limit write for Phase 38 (read-only).
-
-        Power control will be implemented in Phase 41 via Sungrow holding
-        register writes.
-        """
+        """No-op power limit write (read-only; no holding registers written)."""
         log.warning(
             "sungrow_write_power_limit_noop",
-            msg="Power control not yet implemented for Sungrow (Phase 41)",
+            msg="Power control not yet implemented for Sungrow",
             enable=enable,
             limit_pct=limit_pct,
         )

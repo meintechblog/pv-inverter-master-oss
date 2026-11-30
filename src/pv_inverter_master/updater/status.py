@@ -1,15 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Defensive reader for ``/etc/pv-inverter-master/update-status.json``.
 
 Requirements:
     HEALTH-09: Main service reads the status file produced by the root
-    updater helper (Plan 45-03/04) and surfaces the current phase in
+    updater helper and surfaces the current phase in
     ``/api/health`` and ``/api/update/status`` without ever crashing —
     regardless of whether the file is missing, truncated mid-write, or
     written with an unknown schema version.
 
 Design notes:
     This module is read-only. Writes to the status file happen only in
-    ``updater_root/runner.py`` (running as root, Plan 45-03/04). The
+    ``updater_root/runner.py`` (running as root). The
     split keeps the attack surface clean: the main service (pv-proxy)
     never needs write access to the status file.
 

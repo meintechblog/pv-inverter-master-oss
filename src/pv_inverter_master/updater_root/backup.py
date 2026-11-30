@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Pre-update backup management (EXEC-05) + retention (SAFETY-02).
 
 Creates a venv tarball + config + pyproject snapshot before every update,
@@ -6,7 +7,7 @@ from filling up.
 
 ``apply_release_retention`` is the FIRST place in the codebase that
 actually deletes release directories — ``releases.py`` is read-only per
-the Phase 43 decision (planning vs. acting). Deletion lives behind the
+the separation between planning and acting. Deletion lives behind the
 trust boundary so a compromised pv-proxy cannot wipe release history.
 """
 from __future__ import annotations
@@ -63,7 +64,7 @@ def create_backup(
       ``release_dir/pyproject.toml``, or a placeholder line if missing.
 
     All outputs are chmod'd to ``0o640`` (root:root, group-readable).
-    Phase 43 created ``/var/lib/pv-inverter-master/backups/`` with mode
+    install.sh creates ``/var/lib/pv-inverter-master/backups/`` with mode
     ``2775`` root:pv-proxy; the setgid bit means new files inherit the
     pv-proxy group when the updater runs as root.
     """

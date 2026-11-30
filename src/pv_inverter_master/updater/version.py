@@ -1,7 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Version parsing + current-version resolution for the updater subsystem.
 
 Requirements:
-    CHECK-01 (Phase 44): Determine the running build's version and expose it
+    CHECK-01: Determine the running build's version and expose it
     as a comparable tuple.
 
 References:
@@ -116,7 +117,7 @@ def get_current_version() -> str:
 def _read_commit_file_fallback() -> str | None:
     """Read the short SHA from a packaged ``COMMIT`` file next to this module.
 
-    Phase 44 CHECK-01 fallback: on production LXC installs, ``.git/`` is
+    CHECK-01 fallback: on production LXC installs, ``.git/`` is
     excluded from the rsync deploy, so ``git rev-parse`` cannot run. The
     deploy script writes the committed short SHA into
     ``src/pv_inverter_master/COMMIT`` right before the sync, and this

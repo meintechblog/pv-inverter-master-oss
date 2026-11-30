@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Core webapp routes: index page, status, health, dashboard, static
 assets and the live-snapshot WebSocket endpoint.
 """
@@ -88,7 +89,7 @@ async def status_handler(request: web.Request) -> web.Response:
 
 
 #: Startup grace window in seconds. Inside this window the overall status
-#: collapses to "starting" instead of "degraded" so the Phase 45-04 updater
+#: collapses to "starting" instead of "degraded" so the updater
 #: healthcheck does not misread a cold boot as an update failure
 #: (HEALTH-01..02, read in concert with HEALTH-05's 15s stability check).
 _HEALTH_STARTUP_GRACE_S = 30.0
@@ -182,9 +183,8 @@ def _derive_health_payload(app_ctx, uptime_s: float, config) -> dict:
 async def health_handler(request: web.Request) -> web.Response:
     """Return the rich component-level health payload.
 
-    Implements HEALTH-01..03 for Phase 45's in-app updater (Plan 45-04 polls
-    this endpoint after restart to decide update success / rollback). The
-    schema is::
+    The in-app updater polls this endpoint after restart to decide
+    update success / rollback. The schema is::
 
         {
           "status": "ok" | "starting" | "degraded",
@@ -198,7 +198,7 @@ async def health_handler(request: web.Request) -> web.Response:
         }
 
     HEALTH-04 (``/run/pv-inverter-master/healthy`` flag) is not written here —
-    ``__main__._healthy_flag_watcher`` (Phase 43) owns that side-effect and
+    ``__main__._healthy_flag_watcher`` owns that side-effect and
     runs once on the first successful poll.
 
     The handler itself is a thin wrapper around :func:`_derive_health_payload`
@@ -240,7 +240,7 @@ async def dashboard_handler(request: web.Request) -> web.Response:
     503 now means: NO device has produced any data yet.
     """
     app_ctx = request.app["app_ctx"]
-    # TODO Phase 24: aggregated virtual dashboard
+    # TODO aggregated virtual dashboard
     for dev_id, ds in app_ctx.devices.items():
         collector = ds.collector
         if collector is not None and collector.last_snapshot is not None:
@@ -348,7 +348,7 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
             "locations": _build_location_list(ws_app_ctx, config),
         }})
 
-        # Phase 44: send initial available_update state so fresh clients know
+        # Send initial available_update state so fresh clients know
         # the current version + any pending release info (CHECK-01/05/06)
         await ws.send_json({
             "type": "available_update",
@@ -361,7 +361,7 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
             },
         })
 
-        # Keep connection alive; read loop for future commands (Phase 7)
+        # Keep connection alive; read loop for future commands
         async for msg in ws:
             if msg.type in (web.WSMsgType.ERROR, web.WSMsgType.CLOSE):
                 break

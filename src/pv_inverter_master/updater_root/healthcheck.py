@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Post-restart health poller with rollback triggers (HEALTH-05/06).
 
 The runner calls :meth:`HealthChecker.wait_for_healthy` after restarting
@@ -13,7 +14,7 @@ the main service. The checker:
 * Requires the main service's tmpfs ``/run/pv-inverter-master/healthy``
   flag to exist at the moment of declared success (HEALTH-04).
 
-"Good" response (required-for-success, mirrors Plan 45-01's schema):
+"Good" response (required-for-success, mirrors the health endpoint schema):
 
 * ``status == "ok"``
 * ``webapp == "ok"``
@@ -230,8 +231,8 @@ class HealthChecker:
                         last_response = body
                         first_degraded_at = None  # reset streak
                         # HEALTH-06: version mismatch -> immediate fail.
-                        # Only checked when expected_version is set (Phase 46
-                        # UI path with real version strings). expected_commit
+                        # Only checked when expected_version is set
+                        # (UI path with real version strings). expected_commit
                         # is advisory only — the main service's commit field
                         # may be a short SHA derived from a COMMIT file that
                         # does not match the update target's git SHA format,

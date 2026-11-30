@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Entry point for pv-inverter-master service.
 
 Loads YAML config, configures structured JSON logging, handles SIGTERM
@@ -97,7 +98,7 @@ def _write_healthy_flag_once(app_ctx, logger) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Phase 44: Passive Version Badge — scheduler callback + WS probe
+# Passive Version Badge — scheduler callback + WS probe
 # ---------------------------------------------------------------------------
 
 
@@ -202,7 +203,7 @@ async def _on_update_available(
 
 
 async def _graceful_shutdown_maintenance(ctx: AppContext) -> None:
-    """Plan 45-05 RESTART-02: drain + 3s grace before task cancellation.
+    """RESTART-02: drain + 3s grace before task cancellation.
 
     Called from run_with_shutdown after ``shutdown_event`` is set. If
     the shutdown was triggered by an update (maintenance_mode already
@@ -303,7 +304,7 @@ def main():
     # write storm required ad-hoc logging.
     app_ctx.override_log = OverrideLog(maxlen=200)
 
-    # Plan 45-05 SAFETY-09 completion: load persisted power-limit state
+    # SAFETY-09 completion: load persisted power-limit state
     # and stash it on app_ctx for the run_with_shutdown restore hook to
     # re-issue after the distributor is ready.
     try:
@@ -311,7 +312,7 @@ def main():
         persisted = load_state()
         if persisted.power_limit_pct is not None:
             # 900s is a placeholder for the SE30K CommandTimeout register.
-            # Phase 47 will read the real value from register 0xF100.
+            # The value is not read from register 0xF100 here.
             fresh = is_power_limit_fresh(persisted, command_timeout_s=900.0)
             if fresh:
                 app_ctx._pending_restore_limit_pct = persisted.power_limit_pct
@@ -339,7 +340,7 @@ def main():
         log.warning("persisted_state_load_failed", error=str(e))
 
     async def _health_heartbeat(ctx: AppContext):
-        """Log health heartbeat every 5 minutes (per locked CONTEXT.md decision).
+        """Log health heartbeat every 5 minutes.
 
         Emits: poll_success_rate, cache_age, last_control_value, connection_state.
         Uses aggregated stats from all devices.
@@ -399,7 +400,7 @@ def main():
         for sig in (signal.SIGTERM, signal.SIGINT):
             loop.add_signal_handler(sig, handle_signal, sig)
 
-        # Phase 44 CHECK-01: Resolve current version + commit ONCE at
+        # CHECK-01: Resolve current version + commit ONCE at
         # startup and cache on AppContext. subprocess is run once here to
         # avoid repeated forks on every /api/update/available request.
         try:
@@ -439,7 +440,7 @@ def main():
         # Start all enabled devices
         await registry.start_all()
 
-        # Plan 45-05 SAFETY-09: re-issue persisted power limit (if fresh)
+        # SAFETY-09: re-issue persisted power limit (if fresh)
         # AFTER distributor + devices are ready but BEFORE we wait on the
         # shutdown event. Belt-and-braces: the legacy _LAST_LIMIT_FILE
         # path still runs inside ControlState.__init__ for UI continuity.
@@ -467,7 +468,7 @@ def main():
         if registry.get_active_count() == 0:
             log.warning("no_active_inverter", msg="No enabled inverter -- Modbus server will return stale errors")
             # Keep server running but it will return stale errors via StalenessAwareSlaveContext
-            # This preserves Venus OS device discovery (per Pitfall 4 from research)
+            # This preserves Venus OS device discovery.
 
         # Start webapp (pass None for plugin -- multi-device mode)
         runner = await create_webapp(app_ctx, config, app_ctx.config_path)
@@ -477,7 +478,7 @@ def main():
         await site.start()
         log.info("webapp_started", port=config.webapp.port)
 
-        # Wire broadcast callback into aggregation layer (Phase 24)
+        # Wire broadcast callback into aggregation layer
         from pv_inverter_master.webapp import broadcast_device_snapshot, broadcast_virtual_snapshot
 
         async def _on_aggregation_broadcast(device_id: str) -> None:
@@ -489,7 +490,7 @@ def main():
 
         aggregation._broadcast_fn = _on_aggregation_broadcast
 
-        # Start MQTT publisher if enabled (per D-11)
+        # Start MQTT publisher if enabled
         if config.mqtt_publish.enabled:
             app_ctx.mqtt_pub_queue = asyncio.Queue(maxsize=100)
             app_ctx.mqtt_pub_task = asyncio.create_task(
@@ -599,7 +600,7 @@ def main():
         # Start health heartbeat task
         heartbeat_task = asyncio.create_task(_health_heartbeat(app_ctx))
 
-        # Phase 44 CHECK-02/03/07: Start GitHub update check scheduler.
+        # CHECK-02/03/07: Start GitHub update check scheduler.
         # Single shared aiohttp.ClientSession — do not create one per
         # request. The session lives for the whole process and is closed
         # in the graceful-shutdown block below.
@@ -655,13 +656,13 @@ def main():
         # Wait for shutdown signal
         await app_ctx.shutdown_event.wait()
 
-        # Plan 45-05 RESTART-02: drain in-flight Modbus writes + hold
+        # RESTART-02: drain in-flight Modbus writes + hold
         # the DEVICE_BUSY window open for one Venus OS poll cycle.
         await _graceful_shutdown_maintenance(app_ctx)
 
         log.info("graceful_shutdown_starting")
 
-        # Cancel periodic tasks (Phase 44: include update_scheduler_task)
+        # Cancel periodic tasks (include update_scheduler_task)
         cancellable_tasks = [
             heartbeat_task,
             device_list_task,
@@ -680,7 +681,7 @@ def main():
             except asyncio.CancelledError:
                 pass
 
-        # Phase 44: close the shared aiohttp session used by the update
+        # Close the shared aiohttp session used by the update
         # scheduler. Best-effort; failures here must not block shutdown.
         if update_http_session is not None:
             try:

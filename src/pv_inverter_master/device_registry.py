@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """DeviceRegistry: per-device poll lifecycle management.
 
 Manages N inverter devices with independent poll loops as asyncio tasks.
@@ -451,7 +452,7 @@ async def _device_poll_loop(
     """Per-device poll loop running as an asyncio task.
 
     Simplified version of proxy.py _poll_loop without night mode injection,
-    common translation, or cache writes (those belong to AggregationLayer in Plan 02).
+    common translation, or cache writes (those belong to AggregationLayer).
 
     Args:
         device_id: Unique identifier for the device.

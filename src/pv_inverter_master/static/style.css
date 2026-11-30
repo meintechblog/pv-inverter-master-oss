@@ -2726,7 +2726,7 @@ body {
     .ve-dot--ok, .ve-dot--warn { animation: none; }
 }
 
-/* ===== Phase 44: Version footer (CHECK-01) + System sidebar group (CHECK-04) ===== */
+/* ===== Version footer (CHECK-01) + System sidebar group (CHECK-04) ===== */
 
 .ve-version-footer {
     padding: 8px 16px;
@@ -2768,9 +2768,9 @@ body {
     text-decoration: underline;
 }
 
-/* ============ Phase 46: Software Update Page ============ */
+/* ============ Software Update Page ============ */
 
-/* Global disable rule for buttons during active update (D-35, D-36) */
+/* Global disable rule for buttons during active update */
 .ve-update-busy .ve-update-action {
     pointer-events: none;
     opacity: 0.5;
@@ -2819,7 +2819,7 @@ body {
     line-height: 1.5;
 }
 
-/* Progress checklist (D-26: 19-phase vocabulary) */
+/* Progress checklist (19-phase vocabulary) */
 .ve-update-progress {
     list-style: none;
     padding: 0;
@@ -2852,7 +2852,7 @@ body {
     color: var(--ve-red);
 }
 
-/* Native <dialog> for Install + Rollback confirmation (D-31, D-32, D-33) */
+/* Native <dialog> for Install + Rollback confirmation */
 .ve-dialog {
     background: var(--ve-bg-surface);
     color: var(--ve-text);
@@ -2926,7 +2926,7 @@ body {
     opacity: 0.85;
 }
 
-/* Minimal Markdown elements (D-28) */
+/* Minimal Markdown elements */
 .ve-md-h1 {
     font-size: 1rem;
     font-weight: 600;
@@ -2973,7 +2973,7 @@ body {
     color: var(--ve-blue-light);
 }
 
-/* Update-config panel skeleton — populated by Plan 46-05 */
+/* Update-config panel — populated by software_page.js */
 .ve-software-config-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -2984,7 +2984,7 @@ body {
     margin: 0;
 }
 
-/* Rollback card: hidden by default; shown for 1h after a successful update (D-02) */
+/* Rollback card: hidden by default; shown for 1h after a successful update */
 .ve-rollback-card {
     display: none;
 }

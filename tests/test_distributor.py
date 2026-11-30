@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Tests for PowerLimitDistributor: waterfall, dead-time, monitoring-only, offline."""
 from __future__ import annotations
 
@@ -650,7 +651,7 @@ async def test_proportional_device_unchanged():
 
 
 # ---------------------------------------------------------------------------
-# Auto-Throttle Tests (Phase 35)
+# Auto-Throttle Tests
 # ---------------------------------------------------------------------------
 
 def _make_plugin_with_caps(
@@ -810,7 +811,7 @@ async def test_tiebreak_by_device_id_ascending():
 
 
 # ---------------------------------------------------------------------------
-# Convergence Tracking Tests (Phase 35)
+# Convergence Tracking Tests
 # ---------------------------------------------------------------------------
 
 @pytest.mark.asyncio

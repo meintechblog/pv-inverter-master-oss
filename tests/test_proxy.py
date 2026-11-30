@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Integration tests for proxy server orchestration.
 
 Uses a real pymodbus server on high ports with mock plugins.
@@ -451,7 +452,7 @@ class TestLocalControlWriteBehavior:
         assert control.wmaxlim_ena == 1
 
 
-# ---------- Venus OS Auto-Detection (Phase 15) ----------
+# ---------- Venus OS Auto-Detection ----------
 
 
 class TestVenusAutoDetect:

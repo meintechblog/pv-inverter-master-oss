@@ -1,10 +1,10 @@
-"""Modbus connectivity pinger — Plan 45-05 Task 5 measurement tool.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Modbus connectivity pinger — measurement tool.
 
 Connects to a pv-inverter-master Modbus TCP endpoint every 0.5s and
 reads a few SunSpec Common model registers. Writes "OK"/"DOWN"/"BUSY"
 entries with millisecond-precision timestamps to stdout so the operator
-can tail the log and compute the Venus OS disconnect window against
-the Plan 45-04 baseline (~15s).
+can tail the log and compute the Venus OS disconnect window.
 
 ``BUSY`` entries are printed when the server returns a standard Modbus
 exception (0x06 / DEVICE_BUSY). Venus OS treats these as retryable,

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Integration tests for POST /api/update/start (EXEC-01, EXEC-02).
 
 Uses an in-process aiohttp Application with just the one route wired up.
@@ -27,11 +28,11 @@ FULL_SHA = "0123456789abcdef0123456789abcdef01234567"
 
 @pytest.fixture(autouse=True)
 def _reset_phase46_guards(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Phase 46 regression shim: isolate module-level guard state.
+    """Isolate module-level guard state.
 
     ``update_start_handler`` now consults a module-level ``RateLimiter``
-    and :func:`is_update_running` before writing the trigger (Plan 46-04
-    D-10/D-12). The pre-existing tests in this file exercise the happy
+    and :func:`is_update_running` before writing the trigger.
+    The tests in this file exercise the happy
     path multiple times per run from ``127.0.0.1`` which would otherwise
     collide with the 60s rate window and the real status file on disk.
 
@@ -43,7 +44,7 @@ def _reset_phase46_guards(monkeypatch: pytest.MonkeyPatch) -> None:
     * ``audit_log_append`` → coroutine no-op so tests never touch the
       real ``/var/lib/pv-inverter-master/update-audit.log``.
 
-    Phase 46 routing behavior is covered in detail by
+    Routing behavior is covered in detail by
     ``test_updater_webapp_routes.py``.
     """
     from pv_inverter_master.webapp import routes_updater as _webapp_mod
