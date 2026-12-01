@@ -47,7 +47,7 @@ SUNGROW_STATE_TO_SUNSPEC: dict[int, int] = {
     0x5500: 7,  # Fault -> FAULT
 }
 
-# Value clamp ranges (T-38-02 mitigation: untrusted register values)
+# Value clamp ranges (mitigation: untrusted register values)
 _CLAMP_VOLTAGE = (0.0, 1000.0)
 _CLAMP_CURRENT = (0.0, 200.0)
 _CLAMP_POWER = (0.0, 50000.0)

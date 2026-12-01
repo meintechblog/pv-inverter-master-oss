@@ -1,5 +1,5 @@
 [Unit]
-Description=PV-Inverter-Proxy Privileged Updater (Phase 45, EXEC-03)
+Description=PV-Inverter-Proxy Privileged Updater (EXEC-03)
 Documentation=https://github.com/meintechblog/pv-inverter-master-oss
 After=network-online.target
 Wants=network-online.target
@@ -15,7 +15,7 @@ User=root
 Group=root
 # Use INSTALL_ROOT (symlink to current release) so we always pick up the
 # venv from the release that was running when the trigger was written.
-# Phase 43 recovery.service flips this symlink back on boot if an
+# recovery.service flips this symlink back on boot if an
 # earlier update left a PENDING marker, so this path is the right
 # source of truth at activation time.
 ExecStart=/opt/pv-inverter-master/.venv/bin/python3 -m pv_inverter_master.updater_root

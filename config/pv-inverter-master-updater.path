@@ -1,5 +1,5 @@
 [Unit]
-Description=Watch for pv-inverter-master update triggers (Phase 45, EXEC-03)
+Description=Watch for pv-inverter-master update triggers (EXEC-03)
 Documentation=https://github.com/meintechblog/pv-inverter-master-oss
 # Intentionally NO Requires=/PartOf=/BindsTo= the main service unit.
 # This .path unit must remain active across main-service restarts so
